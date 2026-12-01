@@ -7,9 +7,9 @@ same HTTP contract. Only the storage adapter changes.
 The goal is not to crown a winner. It is to make the differences visible: how each engine models
 a chunk, how filtering works, what the query looks like, and what you give up.
 
-> **Status: scaffold.** The workspace, Docker setup, and decision records exist. The pipeline,
-> store adapters, API routes, corpus, and showcase land in the following stages. See
-> [Roadmap](#roadmap).
+> **Status: in progress.** The workspace, Docker shape, and the core pipeline (chunker, embedder,
+> extractive answer) exist. Store adapters, API routes, corpus, and showcase land in the following
+> stages. See [Roadmap](#roadmap).
 
 ## The idea
 
@@ -96,7 +96,7 @@ what was rejected. Start with:
 
 - [x] Workspace, Docker shape, ADRs
 - [ ] Corpus snapshot and seed
-- [ ] Pipeline: chunker, embedder, extractive answer
+- [x] Pipeline: chunker, embedder, extractive answer
 - [ ] PostgreSQL + pgvector adapter
 - [ ] HTTP API and generated OpenAPI
 - [ ] Qdrant adapter
