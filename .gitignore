@@ -1,6 +1,23 @@
-node_modules
-.DS_STORE
-database.sqlite3
+# Dependencies
+node_modules/
 
-# Environment
+# Builds and caches
+dist/
+coverage/
+.cache/
+
+# Local environment
 .env
+.env.*
+!.env.example
+
+# Local agent skills (development tools)
+.agents/skills/
+skills-lock.json
+
+# OS and logs
+.DS_Store
+*.log
+
+# Legacy database file
+database.sqlite3

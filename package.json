@@ -1,36 +1,28 @@
 {
-    "name": "deel-task",
-    "version": "0.1.0",
-    "private": true,
-    "dependencies": {
-        "@hapi/joi": "^17.1.1",
-        "body-parser": "^1.19.0",
-        "express": "4.17.1",
-        "http-status": "^1.7.3",
-        "lodash": "^4.17.21",
-        "sequelize": "^6.23.0",
-        "sqlite3": "^5.0.0",
-        "swagger-autogen": "^2.23.7",
-        "swagger-ui-express": "^5.0.0"
-    },
-    "scripts": {
-        "start": "nodemon ./src/server.js",
-        "seed": "node ./scripts/seedDb.js",
-        "lint": "eslint ./src/*.js",
-        "swagger:autogen": "node ./swagger.js"
-    },
-    "devDependencies": {
-        "concurrently": "^8.0.1",
-        "dotenv": "^16.3.1",
-        "eslint": "^8.54.0",
-        "nodemon": "^2.0.22"
-    },
-    "engines": {
-        "node": ">=10.16.3"
-    },
-    "engineStrict": true,
-    "description": "deel-task-christian-torrealba",
-    "main": "app.js",
-    "author": "Christian José Torrealba Rondón <torrealba.christian@gmail.com>",
-    "license": "MIT"
+  "name": "rag-three-ways",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One RAG API, three places for the vectors: PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm --filter @rag/api test",
+    "dev": "pnpm --filter @rag/api dev",
+    "dev:showcase": "pnpm --filter @rag/showcase dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
 }

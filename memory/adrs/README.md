@@ -1,0 +1,34 @@
+# Architecture Decision Records
+
+Durable decisions for `rag-three-ways`. Each ADR follows the Nygard format and is immutable:
+to change a decision, add a new ADR that supersedes the old one.
+
+- Format: `NNNN-short-title.md`
+- Template: [template.md](./template.md)
+- One decision per ADR, written before the code that depends on it lands
+- Any change to architecture, stack, or approach requires an accepted ADR in the same pull request
+
+Engram holds session memory (what we discussed and why, working notes). This folder holds the
+durable decisions that outlive the chat.
+
+## Index
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](./0001-one-api-three-adapters.md) | One API, three storage adapters | Accepted |
+| [0002](./0002-storage-matrix.md) | Storage matrix: pgvector, Atlas Local, Qdrant | Accepted |
+| [0003](./0003-games-corpus-and-licensing.md) | Video game corpus and licensing | Accepted |
+| [0004](./0004-shared-pipeline.md) | One chunker and one embedder for all stores | Accepted |
+| [0005](./0005-mongo-one-document-per-chunk.md) | MongoDB: one document per chunk | Accepted |
+| [0006](./0006-http-contract.md) | HTTP contract and score semantics | Accepted |
+| [0007](./0007-extractive-answer.md) | Extractive answer with citations, no LLM in v1 | Accepted |
+| [0008](./0008-pnpm-esbuild-node26.md) | pnpm workspace, esbuild, Node 26 | Accepted |
+| [0009](./0009-one-image-three-services.md) | One image, three API services | Accepted |
+| [0010](./0010-testing-and-ci.md) | Testing strategy and CI | Accepted |
+| [0011](./0011-animated-showcase.md) | Animated arcade showcase | Accepted |
+| [0012](./0012-v1-scope.md) | v1 scope, language, and deferred work | Accepted |
+| [0013](./0013-repo-rename-and-legacy-tag.md) | Rename the repo and tag the legacy code | Accepted |
+| [0014](./0014-adr-process.md) | ADR process and location | Accepted |
+| [0015](./0015-local-development-skills.md) | Local development skills | Accepted |
+| [0016](./0016-express5-zod.md) | Express 5 and Zod for the HTTP layer | Accepted |
+| [0017](./0017-openapi-from-zod.md) | OpenAPI 3.1 generated from Zod | Accepted |
