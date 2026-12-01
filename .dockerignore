@@ -1,0 +1,15 @@
+.git
+.github
+.agents
+.vscode
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/coverage
+.cache
+.env
+.env.*
+!.env.example
+*.log

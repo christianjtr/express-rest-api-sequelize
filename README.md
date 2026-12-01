@@ -1,109 +1,119 @@
-> 💡 It's just another conceptual test
+# rag-three-ways
 
-## My next steps
+One retrieval-augmented generation API, three places to keep the vectors: **PostgreSQL +
+pgvector**, **MongoDB Atlas Local**, and **Qdrant**. Same corpus, same chunker, same embedder,
+same HTTP contract. Only the storage adapter changes.
 
-Here are my suggestions...
+The goal is not to crown a winner. It is to make the differences visible: how each engine models
+a chunk, how filtering works, what the query looks like, and what you give up.
 
-1. I would encourage the use of *TypeScript*.
-2. Enhance the separation of concerns throughout the project architecture.
-3. Swagger: Complete API documentation auto-documentation.
-4. Add unit tests.
-5. Concurrency (Performing multiple operations against the DB while executing others - Transactions).
+> **Status: scaffold.** The workspace, Docker setup, and decision records exist. The pipeline,
+> store adapters, API routes, corpus, and showcase land in the following stages. See
+> [Roadmap](#roadmap).
 
-## Here comes the assessment criteria ⬇️⬇️⬇️ 
-
-## BACKEND TASK
-
-This backend exercise involves building a Node.js/Express.js app that will serve a REST API. We imagine you should spend around 3 hours implementing this feature.
-
-## Data Models
-
-> **All models are defined in src/model.js**
-
-### Profile
-
-A profile can be either a `client` or a `contractor`.
-clients create contracts with contractors. contractor does jobs for clients and get paid.
-Each profile has a balance property.
-
-### Contract
-
-A contract between a client and a contractor.
-Contracts have 3 statuses: `new`, `in_progress`, `terminated`. contracts are considered active only when in status `in_progress`
-Contracts group jobs within them.
-
-### Job
-A contractor gets paid for jobs by clients under a certain contract.
-
-## Getting Set Up
-
-The exercise requires [Node.js](https://nodejs.org/en/) to be installed. We recommend using the LTS version.
-
-1. Start by creating a local repository for this folder.
-
-1. In the repo root directory, run `npm install` to gather all dependencies.
-
-1. Next, `npm run seed` will seed the local SQLite database. **Warning: This will drop the database if it exists**. The database lives in a local file `database.sqlite3`.
-
-1. Then run `npm start` which should start both the server and the React client.
-
-❗️ **Make sure you commit all changes to the master branch!**
-
-## Technical Notes
-
-- The server is running with [nodemon](https://nodemon.io/), which will automatically restart for you when you modify and save a file.
-
-- The database provider is SQLite, which will store data in a file local to your repository called `database.sqlite3`. The ORM [Sequelize](http://docs.sequelizejs.com/) is on top of it. You should only have to interact with Sequelize - **please spend some time reading the Sequelize documentation before starting the exercise.**
-
-- To authenticate users, use the `getProfile` middleware that is located under src/middleware/getProfile.js. users are authenticated by passing `profile_id` in the request header. after a user is authenticated his profile will be available under `req.profile`. make sure only users who are on the contract can access their contracts.
-- The server is running on port 3001.
-
-## APIs To Implement
-
-Below is a list of the required API's for the application.
-
-1. **_GET_** `/contracts/:id` - This API is broken 😵! it should return the contract only if it belongs to the profile calling. better fix that!
-
-1. **_GET_** `/contracts` - Returns a list of contracts belonging to a user (client or contractor), the list should only contain non-terminated contracts.
-
-1. **_GET_** `/jobs/unpaid` - Get all unpaid jobs for a user (**_either_** a client or contractor), for **_active contracts only_**.
-
-1. **_POST_** `/jobs/:job_id/pay` - Pay for a job; a client can only pay if their balance >= the amount to pay. The amount should be moved from the client's balance to the contractor's balance.
-
-1. **_POST_** `/balances/deposit/:userId` - Deposits money into the balance of a client; a client can't deposit more than 25% his total jobs to pay. (at the deposit moment)
-
-1. **_GET_** `/admin/best-profession?start=<date>&end=<date>` - Returns the profession that earned the most money (sum of jobs paid) for any contractor that worked in the query time range.
-
-1. **_GET_** `/admin/best-clients?start=<date>&end=<date>&limit=<integer>` - returns the clients who paid the most for jobs in the query time period. The limit query parameter should be applied; the default limit is 2.
+## The idea
 
 ```
- [
-    {
-        "id": 1,
-        "fullName": "Reece Moyer",
-        "paid" : 100.3
-    },
-    {
-        "id": 200,
-        "fullName": "Debora Martin",
-        "paid" : 99
-    },
-    {
-        "id": 22,
-        "fullName": "Debora Martin",
-        "paid" : 21
-    }
-]
+                   ┌──────────────────────────┐
+  corpus/games.jsonl│  chunker  →  embedder    │  384d, local ONNX model
+                   └────────────┬─────────────┘
+                                │ same vectors
+              ┌─────────────────┼─────────────────┐
+              ▼                 ▼                 ▼
+        PostgreSQL          MongoDB            Qdrant
+        + pgvector        Atlas Local         (native)
+              └─────────────────┼─────────────────┘
+                                ▼
+                 one HTTP API, one contract
+                 STORE=postgres | mongo | qdrant
 ```
 
-## Going Above and Beyond the Requirements
+| Flavor | Image | Why it is here |
+| --- | --- | --- |
+| `postgres` | `pgvector/pgvector:pg18` | Vectors next to relational data, SQL filters, HNSW |
+| `mongo` | `mongodb/mongodb-atlas-local:8.0` | Documents, `$vectorSearch`, filter fields in the index |
+| `qdrant` | `qdrant/qdrant:v1.20.3` | Purpose-built vector DB, payload filters, native scoring |
 
-Given the time expectations of this exercise, we don't expect anyone to submit anything super fancy, but if you find yourself with extra time, any extra credit item(s) that showcase your unique strengths would be awesome! 🙌
+## Quickstart
 
-It would be great for example if you'd write some unit test / simple frontend demostrating calls to your fresh APIs.
+Requires Docker and Node 26 (`.nvmrc`).
 
-## Submitting the Assignment
+```bash
+pnpm install
+docker compose up -d postgres mongo qdrant
+cp .env.example .env
+pnpm dev
+```
 
-When you have finished the assignment, zip your repo (make sure to include .git folder) and send us the zip.
+The API listens on `http://localhost:3001` and answers `GET /health`.
 
-Thank you and good luck! 🙏
+Full stack (three APIs plus the showcase):
+
+```bash
+docker compose up --build
+```
+
+| Service | URL |
+| --- | --- |
+| API (Postgres) | http://localhost:3001 |
+| API (MongoDB) | http://localhost:3002 |
+| API (Qdrant) | http://localhost:3003 |
+| Showcase | http://localhost:8080 |
+
+## Commands
+
+```bash
+pnpm dev              # API, node --watch, no build step
+pnpm dev:showcase     # showcase, esbuild serve on :5173
+pnpm lint             # eslint
+pnpm typecheck        # tsc --noEmit in every package
+pnpm test             # unit + HTTP tests, no Docker
+pnpm test:int         # contract suite against the real stores
+pnpm build            # esbuild bundles
+```
+
+## Layout
+
+```
+apps/api        one API, three store adapters (core is store-agnostic)
+apps/showcase   one animated page, vanilla TS + Motion + SVG
+corpus          snapshotted game articles (CC BY-SA 4.0) and sources
+docs            architecture and generated OpenAPI spec
+memory/adrs     every architecture, technology, and approach decision
+```
+
+## Decisions
+
+Every non-trivial choice is an [ADR](./memory/adrs/README.md), including the storage matrix and
+what was rejected. Start with:
+
+- [0001 — One API, three adapters](./memory/adrs/0001-one-api-three-adapters.md)
+- [0002 — Storage matrix](./memory/adrs/0002-storage-matrix.md)
+- [0006 — HTTP contract and score semantics](./memory/adrs/0006-http-contract.md)
+- [0012 — v1 scope](./memory/adrs/0012-v1-scope.md)
+
+## Roadmap
+
+- [x] Workspace, Docker shape, ADRs
+- [ ] Corpus snapshot and seed
+- [ ] Pipeline: chunker, embedder, extractive answer
+- [ ] PostgreSQL + pgvector adapter
+- [ ] HTTP API and generated OpenAPI
+- [ ] Qdrant adapter
+- [ ] MongoDB adapter
+- [ ] Animated showcase
+- [ ] CI, docs polish, repository rename
+
+## License
+
+Code: [MIT](./LICENSE). Corpus text: CC BY-SA 4.0, see [`corpus/`](./corpus).
+
+---
+
+### En español
+
+Un solo API de RAG y tres formas de guardar los vectores: PostgreSQL + pgvector, MongoDB Atlas
+Local y Qdrant. Mismo corpus, mismo chunker, mismo embedder, mismo contrato HTTP; solo cambia el
+adaptador de almacenamiento (`STORE=postgres|mongo|qdrant`). El objetivo es comparar los motores
+sin que las diferencias vengan del código de alrededor. Cada decisión está documentada como ADR en
+[`memory/adrs`](./memory/adrs/README.md), en inglés, porque el repositorio es parte del portafolio.

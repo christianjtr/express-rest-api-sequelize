@@ -1,0 +1,17 @@
+{
+  "name": "@rag/showcase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "motion": "14.14.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
