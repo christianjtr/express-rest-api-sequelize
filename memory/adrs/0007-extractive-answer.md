@@ -1,6 +1,6 @@
 # 0007. Extractive answer with citations, no LLM in v1
 
-- Status: Accepted
+- Status: Superseded by ADR-0018 (selection rule only)
 - Date: 2026-12-02
 - Deciders: Christian Torrealba
 - Supersedes: —
