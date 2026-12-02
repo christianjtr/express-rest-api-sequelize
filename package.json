@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "test": "pnpm --filter @rag/api test",
     "corpus": "pnpm --filter @rag/api corpus",
+    "openapi": "pnpm --filter @rag/api openapi",
     "dev": "pnpm --filter @rag/api dev",
     "dev:showcase": "pnpm --filter @rag/showcase dev"
   },

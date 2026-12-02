@@ -1,0 +1,494 @@
+openapi: 3.1.0
+info:
+  title: rag-three-ways API
+  version: 0.1.0
+  description: >-
+    One retrieval-augmented generation API with three interchangeable vector
+    stores:
+
+    PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant.
+
+
+    `STORE` selects the backend; it never changes this contract.
+
+    `rank` is the only cross-store ordering signal. `score` is raw and
+    store-native,
+
+    so it is not comparable across stores.
+servers:
+  - url: http://localhost:3001
+    description: PostgreSQL + pgvector
+  - url: http://localhost:3002
+    description: MongoDB Atlas Local
+  - url: http://localhost:3003
+    description: Qdrant
+tags:
+  - name: health
+    description: Liveness and configuration
+  - name: retrieval
+    description: Search and extractive answers
+  - name: documents
+    description: Stored articles
+  - name: tooling
+    description: Inspect pipeline behavior
+paths:
+  /health:
+    get:
+      tags:
+        - health
+      summary: Liveness plus the active store and embedder
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/v1/meta:
+    get:
+      tags:
+        - health
+      summary: Corpus and store statistics
+      responses:
+        "200":
+          description: Current store contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetaResponse"
+  /api/v1/search:
+    post:
+      tags:
+        - retrieval
+      summary: Retrieve ranked chunks
+      description: Embeds the query with the shared embedder and delegates to the
+        active store. Filters combine with AND.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetrievalRequest"
+      responses:
+        "200":
+          description: Ranked chunks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/answer:
+    post:
+      tags:
+        - retrieval
+      summary: Extractive answer with citations
+      description: Retrieves chunks, selects the sentences with the most query
+        overlap, and returns the sources in reading order. No generative model
+        is involved in v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetrievalRequest"
+      responses:
+        "200":
+          description: Answer built from the corpus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerResponse"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/documents/{id}:
+    get:
+      tags:
+        - documents
+      summary: One article with its chunks
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+          required: true
+      responses:
+        "200":
+          description: The stored article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          description: Invalid document id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/chunk:
+    post:
+      tags:
+        - tooling
+      summary: Preview how text is chunked
+      description: Runs the same chunker used by the seed, without touching any store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChunkRequest"
+      responses:
+        "200":
+          description: Chunk previews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChunkResponse"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    RetrievalRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Natural-language question.
+          example: Which Valve games are first-person shooters?
+        topK:
+          default: 5
+          description: Maximum number of chunks to return. Capped at 50.
+          type: integer
+          minimum: 1
+          maximum: 50
+        filters:
+          example:
+            genre: Puzzle
+            platform: PC
+            year: 2011
+            developer: Valve
+          $ref: "#/components/schemas/SearchFilters"
+      required:
+        - query
+      description: Shared body for search and answer.
+    SearchFilters:
+      type: object
+      properties:
+        genre:
+          type: string
+          minLength: 1
+        platform:
+          type: string
+          minLength: 1
+        year:
+          type: integer
+          minimum: 1950
+          maximum: 2100
+        developer:
+          type: string
+          minLength: 1
+      description: Optional metadata filters, combined with AND.
+    ChunkRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        maxChars:
+          default: 900
+          type: integer
+          minimum: 100
+          maximum: 2000
+        overlapChars:
+          default: 180
+          type: integer
+          minimum: 0
+          maximum: 1000
+      required:
+        - text
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          const: ok
+        store:
+          type: string
+        embedder:
+          type: string
+      required:
+        - status
+        - store
+        - embedder
+      additionalProperties: false
+    MetaResponse:
+      type: object
+      properties:
+        store:
+          type: string
+        embedder:
+          type: string
+        dimensions:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        documents:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        chunks:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      required:
+        - store
+        - embedder
+        - dimensions
+        - documents
+        - chunks
+      additionalProperties: false
+    SearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        store:
+          type: string
+        tookMs:
+          type: number
+          minimum: 0
+        hits:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchHit"
+      required:
+        - query
+        - store
+        - tookMs
+        - hits
+      additionalProperties: false
+    SearchHit:
+      type: object
+      properties:
+        rank:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+          description: Store-independent position, starting at 1. The only cross-store
+            ordering signal.
+        score:
+          type: number
+          description: Raw store-native similarity. Not comparable across stores.
+        chunk:
+          $ref: "#/components/schemas/Chunk"
+      required:
+        - rank
+        - score
+        - chunk
+      additionalProperties: false
+    Chunk:
+      type: object
+      properties:
+        id:
+          type: string
+        documentId:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        section:
+          type: string
+        position:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        text:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/ArticleMetadata"
+      required:
+        - id
+        - documentId
+        - title
+        - url
+        - section
+        - position
+        - text
+        - metadata
+      additionalProperties: false
+      description: A section fragment with its article context.
+    ArticleMetadata:
+      type: object
+      properties:
+        genre:
+          type: string
+        platform:
+          type: string
+        year:
+          type: integer
+          minimum: 1950
+          maximum: 2100
+        developer:
+          type: string
+        publisher:
+          type: string
+        series:
+          type: string
+      additionalProperties: false
+      description: Denormalized metadata copied to every chunk.
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - path
+                  - message
+                additionalProperties: false
+          required:
+            - code
+            - message
+          additionalProperties: false
+      required:
+        - error
+      additionalProperties: false
+    AnswerResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        store:
+          type: string
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Citation"
+      required:
+        - query
+        - store
+        - answer
+        - citations
+      additionalProperties: false
+    Citation:
+      type: object
+      properties:
+        documentId:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        section:
+          type: string
+        rank:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+      required:
+        - documentId
+        - title
+        - url
+        - section
+        - rank
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/ArticleMetadata"
+        chunks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chunk"
+      required:
+        - id
+        - title
+        - url
+        - metadata
+        - chunks
+      additionalProperties: false
+    ChunkResponse:
+      type: object
+      properties:
+        chunks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkPreview"
+      required:
+        - chunks
+      additionalProperties: false
+    ChunkPreview:
+      type: object
+      properties:
+        index:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        text:
+          type: string
+        chars:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+      required:
+        - index
+        - text
+        - chars
+      additionalProperties: false

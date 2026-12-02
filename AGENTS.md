@@ -22,6 +22,7 @@ pnpm typecheck        # tsc --noEmit, all packages
 pnpm test             # unit + http tests
 pnpm test:int         # contract tests against real stores (needs Docker)
 pnpm corpus           # regenerate corpus/games.jsonl and SOURCES.md from Wikipedia
+pnpm openapi          # regenerate docs/openapi.yaml from the Zod schemas
 pnpm build            # esbuild bundles
 ```
 

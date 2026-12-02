@@ -17,13 +17,13 @@ Regenerate with `pnpm corpus` from the repository root. The build script lives a
 
 ```json
 {
-  "id": "portal-2",
-  "title": "Portal 2",
-  "url": "https://en.wikipedia.org/wiki/Portal_2",
+  "id": "portal",
+  "title": "Portal (video game)",
+  "url": "https://en.wikipedia.org/wiki/Portal_(video_game)",
   "metadata": {
     "genre": "Puzzle",
     "platform": "PC",
-    "year": 2011,
+    "year": 2007,
     "developer": "Valve",
     "publisher": "Valve",
     "series": "Portal"

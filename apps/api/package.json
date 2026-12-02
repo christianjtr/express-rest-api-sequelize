@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:int": "vitest run --config vitest.int.config.ts",
     "corpus": "node scripts/build-corpus.ts",
+    "openapi": "node scripts/openapi.ts",
     "fetch-model": "node --env-file-if-exists=../../.env scripts/fetch-model.ts"
   },
   "dependencies": {

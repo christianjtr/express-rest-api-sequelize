@@ -37,10 +37,10 @@ export interface EmbeddedChunk extends Chunk {
 }
 
 export interface SearchFilters {
-  genre?: string;
-  platform?: string;
-  year?: number;
-  developer?: string;
+  genre?: string | undefined;
+  platform?: string | undefined;
+  year?: number | undefined;
+  developer?: string | undefined;
 }
 
 export interface SearchQuery {
