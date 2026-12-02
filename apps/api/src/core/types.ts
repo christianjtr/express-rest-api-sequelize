@@ -77,4 +77,5 @@ export interface Store {
   search(query: SearchQuery): Promise<SearchHit[]>;
   getDocument(id: string): Promise<Document | null>;
   stats(): Promise<StoreStats>;
+  close?(): Promise<void>;
 }

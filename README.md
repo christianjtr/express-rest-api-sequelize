@@ -8,10 +8,10 @@ The goal is not to crown a winner. It is to make the differences visible: how ea
 a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
-> extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, and the animated
-> showcase exist. Store adapters land in the following stages. `pnpm dev` runs on the in-memory
-> store (ADR 0020) until the Postgres adapter lands, so no Docker is needed yet. See
-> [Roadmap](#roadmap).
+> extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the animated
+> showcase, and the PostgreSQL + pgvector adapter exist. Qdrant and MongoDB adapters land in the
+> following stages. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
+> `STORE=postgres pnpm dev` runs against the compose database. See [Roadmap](#roadmap).
 
 ## The idea
 
@@ -45,14 +45,16 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` currently boots the API on an in-memory store seeded from the corpus, so it works
-without containers. The three real flavors, once the adapters land:
+`pnpm dev` boots the API on an in-memory store seeded from the corpus, so it works without
+containers. For the real Postgres flavor:
 
 ```bash
-docker compose up -d postgres mongo qdrant
-cp .env.example .env
+docker compose up -d postgres
 STORE=postgres pnpm dev
 ```
+
+The first boot embeds the corpus and seeds the empty table; later boots reuse it. Qdrant and
+MongoDB use the same flow once their adapters land.
 
 The API listens on `http://localhost:3001`. Swagger UI is at `/docs`; the spec is served at
 `/openapi.json` and `/openapi.yaml`, and committed at [`docs/openapi.yaml`](./docs/openapi.yaml).
@@ -110,8 +112,8 @@ what was rejected. Start with:
 - [x] Corpus snapshot (48 games, 2,258 chunks)
 - [x] Pipeline: chunker, embedder, extractive answer
 - [x] HTTP API and generated OpenAPI (`/docs`)
-- [ ] Seed: embed the corpus and load it into a store
-- [ ] PostgreSQL + pgvector adapter
+- [x] Seed: embed the corpus and load it into a store
+- [x] PostgreSQL + pgvector adapter
 - [ ] Qdrant adapter
 - [ ] MongoDB adapter
 - [x] Animated showcase

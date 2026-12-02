@@ -10,9 +10,13 @@ const embedder = await createEmbedder(config.embedder);
 const store = createStore(config.store);
 await store.init();
 
-if (config.store === 'memory') {
+// Seed only an empty store. Re-running the embedder on every boot would waste time.
+const existing = await store.stats();
+if (existing.chunks === 0) {
   const chunks = await seedStore(store, embedder, await loadCorpus());
-  console.log(`seeded memory store with ${chunks} chunks`);
+  console.log(`seeded ${config.store} store with ${chunks} chunks`);
+} else {
+  console.log(`${config.store} store already has ${existing.chunks} chunks`);
 }
 
 const app = createApp({ store, embedder, storeName: config.store });
