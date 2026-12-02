@@ -236,6 +236,17 @@ describe('OpenAPI', () => {
   });
 });
 
+describe('CORS', () => {
+  it('lets the showcase call the API from another origin', async () => {
+    const preflight = await request(app).options('/api/v1/search').expect(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe('*');
+    expect(preflight.headers['access-control-allow-methods']).toContain('POST');
+
+    const response = await request(app).get('/health').expect(200);
+    expect(response.headers['access-control-allow-origin']).toBe('*');
+  });
+});
+
 describe('unknown routes', () => {
   it('return the uniform 404 envelope', async () => {
     const response = await request(app).get('/api/v1/nope').expect(404);

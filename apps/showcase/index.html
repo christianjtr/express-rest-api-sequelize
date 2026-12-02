@@ -3,12 +3,352 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="The same RAG query against PostgreSQL, MongoDB, and Qdrant." />
-    <title>rag-three-ways</title>
+    <meta
+      name="description"
+      content="The same RAG pipeline, chunker, and embeddings compared across PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant."
+    />
+    <meta name="theme-color" content="#070812" />
+    <title>rag-three-ways · one pipeline, three vaults</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <header class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>// one pipeline · three vaults</p>
+          <h1 data-reveal>
+            <span class="title-line">RAG</span>
+            <span class="title-line title-accent">THREE</span>
+            <span class="title-line">WAYS</span>
+          </h1>
+          <p class="lede" data-reveal>
+            Same corpus. Same chunker. Same 384-dimensional embeddings. Same HTTP contract.
+            The only thing that changes is where the vectors live.
+          </p>
+          <div class="hero-actions" data-reveal>
+            <a class="btn" href="#retrieval">Run the query</a>
+            <a class="btn ghost" href="https://github.com/christianjtr/express-rest-api-sequelize/tree/master/memory/adrs">
+              Read the ADRs
+            </a>
+          </div>
+          <ul class="hero-stats" data-reveal>
+            <li><strong>48</strong><span>games</span></li>
+            <li><strong>2,258</strong><span>chunks</span></li>
+            <li><strong>384</strong><span>dims</span></li>
+            <li><strong>3</strong><span>vaults</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-art" data-reveal aria-hidden="true">
+          <svg class="cabinet" viewBox="0 0 220 264" fill="none">
+            <rect x="22" y="8" width="176" height="248" fill="#10152a" stroke="#3a4568" stroke-width="4" />
+            <rect x="38" y="24" width="144" height="100" fill="#070812" stroke="#5b8cff" stroke-width="4" />
+            <rect x="52" y="40" width="112" height="9" fill="#5b8cff" />
+            <rect x="52" y="59" width="78" height="9" fill="#4ee39a" />
+            <rect x="52" y="78" width="98" height="9" fill="#ff5c8a" />
+            <rect x="52" y="97" width="62" height="9" fill="#ffd447" />
+            <rect x="38" y="140" width="144" height="54" fill="#0d1120" stroke="#3a4568" stroke-width="4" />
+            <circle cx="64" cy="167" r="11" fill="#ffd447" stroke="#070812" stroke-width="3" />
+            <rect x="90" y="152" width="11" height="30" fill="#5b8cff" />
+            <rect x="109" y="159" width="11" height="23" fill="#4ee39a" />
+            <circle cx="150" cy="167" r="10" fill="#ff5c8a" stroke="#070812" stroke-width="3" />
+            <rect x="38" y="210" width="144" height="30" fill="#0b0f1c" stroke="#3a4568" stroke-width="4" />
+            <rect x="50" y="221" width="58" height="8" fill="#3a4568" />
+            <rect x="118" y="221" width="50" height="8" fill="#3a4568" />
+          </svg>
+          <span class="cabinet-glow" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>48 GAMES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 VAULTS ▸ 1 CONTRACT ▸ </span>
+          <span>48 GAMES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 VAULTS ▸ 1 CONTRACT ▸ </span>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#pipeline">SCROLL · INSERT COIN <span>▾</span></a>
+    </header>
+
+    <main>
+      <section class="scene" id="pipeline">
+        <div class="wrap">
+          <p class="kicker" data-reveal>01 / Pipeline</p>
+          <h2 data-reveal>One conveyor.<br />Three destinations.</h2>
+          <p class="scene-copy" data-reveal>
+            The corpus is read once. The chunker and the embedder are shared code, not per-store
+            forks. Every flavor receives the same chunk ids and the same vectors.
+          </p>
+
+          <div class="pipeline-wrap" data-reveal>
+            <ol class="pipeline">
+              <li class="pipe-step">
+                <span class="pipe-glyph" aria-hidden="true">▤</span>
+                <strong>CORPUS</strong>
+                <span>48 games</span>
+                <small>corpus/games.jsonl</small>
+              </li>
+              <li class="pipe-step">
+                <span class="pipe-glyph" aria-hidden="true">▥</span>
+                <strong>CHUNKER</strong>
+                <span>2,258 chunks</span>
+                <small>900 chars · 180 overlap</small>
+              </li>
+              <li class="pipe-step">
+                <span class="pipe-glyph" aria-hidden="true">≋</span>
+                <strong>EMBEDDER</strong>
+                <span>384 dims</span>
+                <small>all-MiniLM-L6-v2</small>
+              </li>
+              <li class="pipe-step">
+                <span class="pipe-glyph" aria-hidden="true">▦</span>
+                <strong>STORE</strong>
+                <span>1 contract</span>
+                <small>postgres | mongo | qdrant</small>
+              </li>
+            </ol>
+            <span class="packet" aria-hidden="true"></span>
+          </div>
+
+          <p class="code-line" data-reveal>
+            <span class="code-prompt">$</span> chunk.id = <span class="code-accent">articleId:sectionSlug:position</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="scene" id="chunking">
+        <div class="wrap">
+          <p class="kicker" data-reveal>02 / Chunking</p>
+          <h2 data-reveal>Cut on sections,<br />not on vibes.</h2>
+          <p class="scene-copy" data-reveal>
+            Each section is split by a character budget with a small overlap, so a sentence that
+            crosses the cut still appears whole in one chunk. Deterministic ids mean the same chunk
+            exists in all three stores.
+          </p>
+
+          <div class="chunk-demo" data-reveal>
+            <div class="chunk-source">
+              <div class="chunk-source-head">
+                <span>PORTAL · DEVELOPMENT</span>
+                <span>1,492 chars</span>
+              </div>
+              <p>
+                Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
+                Half-Life 2 in The Orange Box. The team started from Narbacular Drop, a student
+                project, and rebuilt the portal mechanic around a new fiction. Playtesters needed
+                clearer cues, so the developers added signs, lights, and the voice of GLaDOS to
+                guide them through the test chambers without breaking the puzzle.
+              </p>
+              <span class="blade" data-blade aria-hidden="true"></span>
+            </div>
+
+            <div class="chunk-stack">
+              <article class="chunk-card" data-chunk>
+                <span class="chunk-id">portal:development:1</span>
+                <span class="chunk-chars">900 chars</span>
+                <p>
+                  Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
+                  Half-Life 2 in The Orange Box.
+                </p>
+              </article>
+              <article class="chunk-card" data-chunk>
+                <span class="chunk-id">portal:development:2</span>
+                <span class="chunk-chars">900 chars · ↺ 180 overlap</span>
+                <p>
+                  The team started from Narbacular Drop, a student project, and rebuilt the portal
+                  mechanic around a new fiction. Playtesters needed clearer cues.
+                </p>
+              </article>
+              <article class="chunk-card" data-chunk>
+                <span class="chunk-id">portal:development:3</span>
+                <span class="chunk-chars">612 chars · ↺ 180 overlap</span>
+                <p>
+                  The developers added signs, lights, and the voice of GLaDOS to guide players
+                  through the test chambers without breaking the puzzle.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene" id="vaults">
+        <div class="wrap">
+          <p class="kicker" data-reveal>03 / The three vaults</p>
+          <h2 data-reveal>Same vectors.<br />Three storage models.</h2>
+          <p class="scene-copy" data-reveal>
+            The port is identical. The schema, the index, and the filter syntax are not. That is
+            the whole comparison.
+          </p>
+
+          <div class="vault-grid">
+            <article class="vault-card panel" data-store="postgres" data-reveal>
+              <div class="vault-top">
+                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <rect x="6" y="10" width="52" height="44" stroke="currentColor" stroke-width="3" />
+                  <path d="M6 22h52M6 34h52M6 46h52M20 10v44M44 10v44" stroke="currentColor" stroke-width="3" />
+                </svg>
+                <span class="vault-tag">pgvector/pgvector:pg18</span>
+              </div>
+              <h3>PostgreSQL</h3>
+              <p class="vault-sub">vectors next to relational data</p>
+              <dl class="vault-facts">
+                <div><dt>Unit</dt><dd>row + <code>vector(384)</code></dd></div>
+                <div><dt>Filter</dt><dd><code>WHERE</code> on metadata</dd></div>
+                <div><dt>Index</dt><dd>HNSW, built in SQL</dd></div>
+              </dl>
+              <p class="vault-note">If your data already lives here, the vectors never leave.</p>
+            </article>
+
+            <article class="vault-card panel" data-store="mongo" data-reveal>
+              <div class="vault-top">
+                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M14 6h26l10 10v42H14z" stroke="currentColor" stroke-width="3" />
+                  <path d="M40 6v10h10" stroke="currentColor" stroke-width="3" />
+                  <path d="M32 24c8 6 8 14 0 22-8-8-8-16 0-22z" stroke="currentColor" stroke-width="3" />
+                </svg>
+                <span class="vault-tag">mongodb/mongodb-atlas-local:8.0</span>
+              </div>
+              <h3>MongoDB</h3>
+              <p class="vault-sub">documents all the way down</p>
+              <dl class="vault-facts">
+                <div><dt>Unit</dt><dd>one document per chunk</dd></div>
+                <div><dt>Filter</dt><dd><code>$vectorSearch</code> filter</dd></div>
+                <div><dt>Index</dt><dd>Atlas Search JSON</dd></div>
+              </dl>
+              <p class="vault-note">Metadata travels with the chunk; the parent article is a query away.</p>
+            </article>
+
+            <article class="vault-card panel" data-store="qdrant" data-reveal>
+              <div class="vault-top">
+                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3" />
+                  <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3" />
+                  <path d="M32 6v10M32 48v10M6 32h10M48 32h10" stroke="currentColor" stroke-width="3" />
+                  <circle cx="20" cy="20" r="2" fill="currentColor" />
+                  <circle cx="44" cy="44" r="2" fill="currentColor" />
+                </svg>
+                <span class="vault-tag">qdrant/qdrant:v1.20.3</span>
+              </div>
+              <h3>Qdrant</h3>
+              <p class="vault-sub">a purpose-built vector engine</p>
+              <dl class="vault-facts">
+                <div><dt>Unit</dt><dd>point + payload</dd></div>
+                <div><dt>Filter</dt><dd>payload conditions</dd></div>
+                <div><dt>Index</dt><dd>collection config</dd></div>
+              </dl>
+              <p class="vault-note">The payload is the metadata; filtering is part of the search.</p>
+            </article>
+          </div>
+
+          <p class="contract-note" data-reveal>
+            Every card passes the same contract suite. The comparison is the storage, not the app.
+          </p>
+        </div>
+      </section>
+
+      <section class="scene" id="retrieval">
+        <div class="wrap">
+          <p class="kicker" data-reveal>04 / Retrieval</p>
+          <h2 data-reveal>One query.<br />Three scoreboards.</h2>
+          <p class="scene-copy" data-reveal>
+            The same vector goes to all three APIs. Rank is the only signal you can compare; each
+            score belongs to its engine.
+          </p>
+
+          <form class="query-bar" data-query-form data-reveal>
+            <label for="query">Query</label>
+            <input
+              id="query"
+              name="query"
+              type="text"
+              value="Which games did Nintendo develop?"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit">Run</button>
+          </form>
+          <p class="retrieval-status" data-retrieval-status aria-live="polite">
+            Sample data · press RUN to call the three APIs
+          </p>
+
+          <div class="store-grid" data-reveal>
+            <article class="store-card panel" data-store="postgres">
+              <header>
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>PostgreSQL</h3>
+                <span class="badge" data-badge data-state="sample">Sample</span>
+              </header>
+              <p class="store-sub">pgvector · cosine · port 3001</p>
+              <ol class="hits" data-hits></ol>
+            </article>
+
+            <article class="store-card panel" data-store="mongo">
+              <header>
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>MongoDB</h3>
+                <span class="badge" data-badge data-state="sample">Sample</span>
+              </header>
+              <p class="store-sub">Atlas Local · $vectorSearch · port 3002</p>
+              <ol class="hits" data-hits></ol>
+            </article>
+
+            <article class="store-card panel" data-store="qdrant">
+              <header>
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>Qdrant</h3>
+                <span class="badge" data-badge data-state="sample">Sample</span>
+              </header>
+              <p class="store-sub">cosine · payload filter · port 3003</p>
+              <ol class="hits" data-hits></ol>
+            </article>
+          </div>
+
+          <div class="legend" data-reveal>
+            <p>
+              <strong>rank</strong> is the only cross-store signal.
+              <strong>score</strong> is native to each engine and is not comparable.
+            </p>
+            <p class="muted">
+              Recorded rows are a committed fallback so the page explains itself without Docker.
+              Start the three APIs and press RUN for live numbers.
+            </p>
+          </div>
+
+          <noscript>
+            <p class="noscript">
+              The pipeline and the three storage models are described above. The retrieval
+              scoreboards need JavaScript to render the sample rows and call the APIs.
+            </p>
+          </noscript>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="footer-mark">RAG<span>:</span>THREE<span>:</span>WAYS</p>
+          <p class="muted">
+            Node 26 · Express 5 · pgvector · Atlas Local · Qdrant. No LLM: extractive answers with
+            citations in v1.
+          </p>
+        </div>
+        <nav class="footer-links" aria-label="Repository links">
+          <a href="https://github.com/christianjtr/express-rest-api-sequelize#readme">README</a>
+          <a href="https://github.com/christianjtr/express-rest-api-sequelize/tree/master/memory/adrs">ADRs</a>
+          <a href="https://github.com/christianjtr/express-rest-api-sequelize/blob/master/corpus/SOURCES.md">Sources</a>
+          <a href="https://github.com/christianjtr/express-rest-api-sequelize/blob/master/docs/openapi.yaml">OpenAPI</a>
+        </nav>
+      </div>
+      <div class="wrap footer-legal">
+        <span>Code MIT · corpus text CC BY-SA 4.0</span>
+        <span>Local demo. No auth, no cloud.</span>
+      </div>
+    </footer>
+
     <script type="module" src="/main.js"></script>
   </body>
 </html>
