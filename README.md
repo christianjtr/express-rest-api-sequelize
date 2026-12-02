@@ -9,9 +9,10 @@ a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
 > extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the animated
-> showcase, and the PostgreSQL + pgvector adapter exist. Qdrant and MongoDB adapters land in the
-> following stages. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
-> `STORE=postgres pnpm dev` runs against the compose database. See [Roadmap](#roadmap).
+> showcase, and the PostgreSQL + pgvector and Qdrant adapters exist. The MongoDB adapter lands
+> next. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
+> `STORE=postgres pnpm dev` or `STORE=qdrant pnpm dev` runs against the compose services. See
+> [Roadmap](#roadmap).
 
 ## The idea
 
@@ -46,15 +47,15 @@ pnpm dev
 ```
 
 `pnpm dev` boots the API on an in-memory store seeded from the corpus, so it works without
-containers. For the real Postgres flavor:
+containers. For the real stores:
 
 ```bash
-docker compose up -d postgres
-STORE=postgres pnpm dev
+docker compose up -d postgres qdrant
+STORE=postgres pnpm dev   # or STORE=qdrant pnpm dev
 ```
 
-The first boot embeds the corpus and seeds the empty table; later boots reuse it. Qdrant and
-MongoDB use the same flow once their adapters land.
+The first boot embeds the corpus and seeds the empty store; later boots reuse it. MongoDB uses the
+same flow once its adapter lands.
 
 The API listens on `http://localhost:3001`. Swagger UI is at `/docs`; the spec is served at
 `/openapi.json` and `/openapi.yaml`, and committed at [`docs/openapi.yaml`](./docs/openapi.yaml).
@@ -114,7 +115,7 @@ what was rejected. Start with:
 - [x] HTTP API and generated OpenAPI (`/docs`)
 - [x] Seed: embed the corpus and load it into a store
 - [x] PostgreSQL + pgvector adapter
-- [ ] Qdrant adapter
+- [x] Qdrant adapter
 - [ ] MongoDB adapter
 - [x] Animated showcase
 - [ ] CI, docs polish, repository rename

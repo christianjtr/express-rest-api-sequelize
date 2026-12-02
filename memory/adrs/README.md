@@ -37,3 +37,4 @@ durable decisions that outlive the chat.
 | [0020](./0020-memory-store-for-development.md) | In-memory store for tests and Docker-free development | Accepted |
 | [0021](./0021-cors-for-showcase.md) | Permissive CORS for the local showcase | Accepted |
 | [0022](./0022-postgres-schema-and-hnsw.md) | PostgreSQL: one table, denormalized metadata, HNSW | Accepted |
+| [0023](./0023-qdrant-point-model.md) | Qdrant: one point per chunk, UUID v5 ids, payload indexes | Accepted |
