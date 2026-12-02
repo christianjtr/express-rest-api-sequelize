@@ -19,7 +19,6 @@ export interface CorpusArticle {
   metadata: ArticleMetadata;
   sections: ArticleSection[];
   retrievedAt?: string;
-  wikidataRevision?: string;
 }
 
 export interface Chunk {

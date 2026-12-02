@@ -7,9 +7,9 @@ same HTTP contract. Only the storage adapter changes.
 The goal is not to crown a winner. It is to make the differences visible: how each engine models
 a chunk, how filtering works, what the query looks like, and what you give up.
 
-> **Status: in progress.** The workspace, Docker shape, and the core pipeline (chunker, embedder,
-> extractive answer) exist. Store adapters, API routes, corpus, and showcase land in the following
-> stages. See [Roadmap](#roadmap).
+> **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
+> extractive answer), and the 48-game corpus exist. Store adapters, API routes, and showcase land
+> in the following stages. See [Roadmap](#roadmap).
 
 ## The idea
 
@@ -95,8 +95,9 @@ what was rejected. Start with:
 ## Roadmap
 
 - [x] Workspace, Docker shape, ADRs
-- [ ] Corpus snapshot and seed
+- [x] Corpus snapshot (48 games, 2,258 chunks)
 - [x] Pipeline: chunker, embedder, extractive answer
+- [ ] Seed: embed the corpus and load it into a store
 - [ ] PostgreSQL + pgvector adapter
 - [ ] HTTP API and generated OpenAPI
 - [ ] Qdrant adapter

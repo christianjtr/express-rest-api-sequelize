@@ -15,6 +15,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm --filter @rag/api test",
+    "corpus": "pnpm --filter @rag/api corpus",
     "dev": "pnpm --filter @rag/api dev",
     "dev:showcase": "pnpm --filter @rag/showcase dev"
   },

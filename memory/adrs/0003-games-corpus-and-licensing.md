@@ -1,6 +1,6 @@
 # 0003. Video game corpus and licensing
 
-- Status: Accepted
+- Status: Superseded by ADR-0019 (metadata source and corpus size only)
 - Date: 2026-12-02
 - Deciders: Christian Torrealba
 - Supersedes: —

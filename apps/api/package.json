@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:int": "vitest run --config vitest.int.config.ts",
+    "corpus": "node scripts/build-corpus.ts",
     "fetch-model": "node --env-file-if-exists=../../.env scripts/fetch-model.ts"
   },
   "dependencies": {

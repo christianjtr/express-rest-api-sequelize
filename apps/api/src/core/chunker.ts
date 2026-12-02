@@ -5,8 +5,9 @@ export interface ChunkOptions {
   overlapChars?: number;
 }
 
-const DEFAULT_MAX_CHARS = 1_200;
-const DEFAULT_OVERLAP_CHARS = 200;
+// all-MiniLM-L6-v2 truncates at 256 tokens; 900 characters keeps every chunk in range.
+const DEFAULT_MAX_CHARS = 900;
+const DEFAULT_OVERLAP_CHARS = 180;
 const MIN_MAX_CHARS = 100;
 
 export function slugify(heading: string): string {

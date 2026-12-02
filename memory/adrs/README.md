@@ -17,7 +17,7 @@ durable decisions that outlive the chat.
 | --- | --- | --- |
 | [0001](./0001-one-api-three-adapters.md) | One API, three storage adapters | Accepted |
 | [0002](./0002-storage-matrix.md) | Storage matrix: pgvector, Atlas Local, Qdrant | Accepted |
-| [0003](./0003-games-corpus-and-licensing.md) | Video game corpus and licensing | Accepted |
+| [0003](./0003-games-corpus-and-licensing.md) | Video game corpus and licensing | Superseded by 0019 (metadata source, size) |
 | [0004](./0004-shared-pipeline.md) | One chunker and one embedder for all stores | Accepted |
 | [0005](./0005-mongo-one-document-per-chunk.md) | MongoDB: one document per chunk | Accepted |
 | [0006](./0006-http-contract.md) | HTTP contract and score semantics | Accepted |
@@ -33,3 +33,4 @@ durable decisions that outlive the chat.
 | [0016](./0016-express5-zod.md) | Express 5 and Zod for the HTTP layer | Accepted |
 | [0017](./0017-openapi-from-zod.md) | OpenAPI 3.1 generated from Zod | Accepted |
 | [0018](./0018-answer-selection-rule.md) | Extractive answer selects top chunks and matching sentences | Accepted |
+| [0019](./0019-corpus-snapshot-metadata.md) | Corpus snapshot: curated metadata and full sections | Accepted |
