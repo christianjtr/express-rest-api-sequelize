@@ -20,8 +20,7 @@ const context = await esbuild.context({
 if (serve) {
   await context.watch();
   const result = await context.serve({ servedir: 'dist', port: 5173 });
-  const host = result.host === '0.0.0.0' ? 'localhost' : result.host;
-  console.log(`showcase on http://${host}:${result.port}`);
+  console.log(`showcase on http://${result.hosts[0] ?? 'localhost'}:${result.port}`);
 } else {
   await context.rebuild();
   await context.dispose();

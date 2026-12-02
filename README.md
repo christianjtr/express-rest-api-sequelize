@@ -8,9 +8,10 @@ The goal is not to crown a winner. It is to make the differences visible: how ea
 a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
-> extractive answer), the 48-game corpus, and the HTTP API with generated OpenAPI exist. Store
-> adapters and showcase land in the following stages. `pnpm dev` runs on the in-memory store
-> (ADR 0020) until the Postgres adapter lands, so no Docker is needed yet. See [Roadmap](#roadmap).
+> extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, and the animated
+> showcase exist. Store adapters land in the following stages. `pnpm dev` runs on the in-memory
+> store (ADR 0020) until the Postgres adapter lands, so no Docker is needed yet. See
+> [Roadmap](#roadmap).
 
 ## The idea
 
@@ -113,7 +114,7 @@ what was rejected. Start with:
 - [ ] PostgreSQL + pgvector adapter
 - [ ] Qdrant adapter
 - [ ] MongoDB adapter
-- [ ] Animated showcase
+- [x] Animated showcase
 - [ ] CI, docs polish, repository rename
 
 ## License
