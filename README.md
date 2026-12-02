@@ -8,8 +8,9 @@ The goal is not to crown a winner. It is to make the differences visible: how ea
 a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
-> extractive answer), and the 48-game corpus exist. Store adapters, API routes, and showcase land
-> in the following stages. See [Roadmap](#roadmap).
+> extractive answer), the 48-game corpus, and the HTTP API with generated OpenAPI exist. Store
+> adapters and showcase land in the following stages. `pnpm dev` runs on the in-memory store
+> (ADR 0020) until the Postgres adapter lands, so no Docker is needed yet. See [Roadmap](#roadmap).
 
 ## The idea
 
@@ -40,12 +41,20 @@ Requires Docker and Node 26 (`.nvmrc`).
 
 ```bash
 pnpm install
-docker compose up -d postgres mongo qdrant
-cp .env.example .env
 pnpm dev
 ```
 
-The API listens on `http://localhost:3001` and answers `GET /health`.
+`pnpm dev` currently boots the API on an in-memory store seeded from the corpus, so it works
+without containers. The three real flavors, once the adapters land:
+
+```bash
+docker compose up -d postgres mongo qdrant
+cp .env.example .env
+STORE=postgres pnpm dev
+```
+
+The API listens on `http://localhost:3001`. Swagger UI is at `/docs`; the spec is served at
+`/openapi.json` and `/openapi.yaml`, and committed at [`docs/openapi.yaml`](./docs/openapi.yaml).
 
 Full stack (three APIs plus the showcase):
 
@@ -69,6 +78,8 @@ pnpm lint             # eslint
 pnpm typecheck        # tsc --noEmit in every package
 pnpm test             # unit + HTTP tests, no Docker
 pnpm test:int         # contract suite against the real stores
+pnpm corpus           # regenerate corpus/games.jsonl and SOURCES.md from Wikipedia
+pnpm openapi          # regenerate docs/openapi.yaml from the Zod schemas
 pnpm build            # esbuild bundles
 ```
 
@@ -97,9 +108,9 @@ what was rejected. Start with:
 - [x] Workspace, Docker shape, ADRs
 - [x] Corpus snapshot (48 games, 2,258 chunks)
 - [x] Pipeline: chunker, embedder, extractive answer
+- [x] HTTP API and generated OpenAPI (`/docs`)
 - [ ] Seed: embed the corpus and load it into a store
 - [ ] PostgreSQL + pgvector adapter
-- [ ] HTTP API and generated OpenAPI
 - [ ] Qdrant adapter
 - [ ] MongoDB adapter
 - [ ] Animated showcase

@@ -34,3 +34,4 @@ durable decisions that outlive the chat.
 | [0017](./0017-openapi-from-zod.md) | OpenAPI 3.1 generated from Zod | Accepted |
 | [0018](./0018-answer-selection-rule.md) | Extractive answer selects top chunks and matching sentences | Accepted |
 | [0019](./0019-corpus-snapshot-metadata.md) | Corpus snapshot: curated metadata and full sections | Accepted |
+| [0020](./0020-memory-store-for-development.md) | In-memory store for tests and Docker-free development | Accepted |

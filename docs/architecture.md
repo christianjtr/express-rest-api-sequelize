@@ -28,14 +28,13 @@ an in-memory fake.
 ```
 POST /api/v1/search { query, topK, filters }
   → http/schemas.ts          validate with Zod
-  → core/search.ts
-      → embedder.embed(query)              same 384d vector for all stores
-      → store.search({ vector, topK, filters })
-          → postgres: cosine distance + SQL filters + join
-          → mongo:    $vectorSearch + filter fields
-          → qdrant:   search + payload filter
-      → normalize to SearchHit[]
-  → JSON { hits: [{ rank, score, chunk, metadata }], store, tookMs }
+  → embedder.embed(query)              same 384d vector for all stores
+  → store.search({ vector, topK, filters })
+      → postgres: cosine distance + SQL filters + join
+      → mongo:    $vectorSearch + filter fields
+      → qdrant:   search + payload filter
+  → normalize to SearchHit[]
+  → JSON { query, store, tookMs, hits: [{ rank, score, chunk }] }
 ```
 
 `rank` is the only cross-store ordering signal. `score` is store-native and documented as not
@@ -85,7 +84,7 @@ All configuration is runtime environment; the image is flavor-blind.
 
 | Variable | Values | Notes |
 | --- | --- | --- |
-| `STORE` | `postgres`, `mongo`, `qdrant` | selects the adapter |
+| `STORE` | `memory`, `postgres`, `mongo`, `qdrant` | selects the adapter; `memory` is a dev fixture (ADR 0020) |
 | `PORT` | integer | 3001 / 3002 / 3003 in compose |
 | `EMBEDDER` | `onnx`, `fixture` | fixture for tests and CI |
 | `DATABASE_URL` | Postgres URL | |
