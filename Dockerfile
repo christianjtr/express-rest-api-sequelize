@@ -29,6 +29,8 @@ RUN pnpm --filter @rag/api deploy --prod /out
 FROM node:${NODE_VERSION}-slim AS api
 ENV NODE_ENV=production
 ENV MODEL_CACHE_DIR=/app/.cache/models
+# dist/index.js resolves ../../../corpus to /corpus, so point at the copied snapshot.
+ENV CORPUS_PATH=/app/corpus/games.jsonl
 WORKDIR /app
 COPY --from=build /out ./
 COPY --from=build /app/.cache/models ./.cache/models
