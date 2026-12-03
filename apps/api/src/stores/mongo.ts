@@ -34,6 +34,57 @@ interface ChunkRow {
   embedding: number[];
 }
 
+// Enforced by the database, not by the adapter: a bad write fails at the boundary.
+const DOCUMENT_SCHEMA = {
+  $jsonSchema: {
+    bsonType: 'object',
+    required: [
+      '_id',
+      'documentId',
+      'title',
+      'url',
+      'section',
+      'position',
+      'text',
+      'tags',
+      'embedding',
+    ],
+    properties: {
+      _id: { bsonType: 'string', pattern: '^chunk:' },
+      documentId: { bsonType: 'string' },
+      title: { bsonType: 'string' },
+      url: { bsonType: 'string' },
+      section: { bsonType: 'string' },
+      position: { bsonType: 'int', minimum: 1 },
+      text: { bsonType: 'string' },
+      tags: {
+        bsonType: 'object',
+        properties: {
+          genre: { bsonType: 'string' },
+          platform: { bsonType: 'string' },
+          year: { bsonType: 'int', minimum: 1950, maximum: 2100 },
+          developer: { bsonType: 'string' },
+          publisher: { bsonType: 'string' },
+          series: { bsonType: 'string' },
+        },
+      },
+      // Vectors arrive as doubles and some values can be integral; "number" accepts both.
+      embedding: {
+        bsonType: 'array',
+        minItems: DIMENSIONS,
+        maxItems: DIMENSIONS,
+        items: { bsonType: 'number' },
+      },
+    },
+  },
+};
+
+const VALIDATION = {
+  validator: DOCUMENT_SCHEMA,
+  validationLevel: 'strict',
+  validationAction: 'error',
+} as const;
+
 // Definition of the Atlas Vector Search index: one vector plus every filterable field.
 const INDEX_DEFINITION = {
   fields: [
@@ -110,7 +161,9 @@ export class MongoStore implements Store {
       .db()
       .listCollections({ name: COLLECTION }, { nameOnly: true })
       .toArray();
-    if (existing.length === 0) await this.#client.db().createCollection(COLLECTION);
+    if (existing.length === 0) await this.#client.db().createCollection(COLLECTION, VALIDATION);
+    // collMod covers a collection created by an older version of this adapter.
+    else await this.#client.db().command({ collMod: COLLECTION, ...VALIDATION });
     await this.#ensureIndex();
   }
 

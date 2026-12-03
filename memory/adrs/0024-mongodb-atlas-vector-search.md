@@ -33,6 +33,15 @@ string. `_id` is `chunk:<chunkId>` and the article metadata lives in a `tags` ob
 
 The prefixed `_id` is deterministic, so re-seeding replaces the same documents.
 
+**Schema validation.** `init()` also installs a `$jsonSchema` validator on the collection
+(`createCollection` when it is missing, `collMod` when it already exists), with
+`validationLevel: 'strict'` and `validationAction: 'error'`. It requires every chunk field, a
+`chunk:`-prefixed `_id`, a `position` of at least 1, optional typed `tags`, and an `embedding`
+array of exactly 384 numbers. The check lives in the database, so a malformed write fails at the
+boundary instead of being stored and failing later in a query. `tags.year` uses `bsonType: 'int'`
+because the corpus stores it as int32, and the vector items accept `number` so integral values
+are valid.
+
 **Search index.** One Atlas Vector Search index, `chunk_vector`, created by `init()`:
 
 - `embedding`: vector, 384 dimensions, `cosine`.
@@ -83,5 +92,7 @@ host.
   may rank it using the previous embedding. Queries that must not see stale vectors would need a
   versioned collection or a different store.
 - Adding a filterable field means updating `INDEX_DEFINITION` and rebuilding the search index.
+- Adding a field to `ChunkRow` also needs a matching `DOCUMENT_SCHEMA` change; otherwise valid
+  writes are rejected. `init()` applies both, so a schema change ships with the adapter.
 - `getDocument` sorts by `(position, _id)`; the contract does not promise document chunk order.
 - Integration tests empty the collection; the next boot re-seeds it.
