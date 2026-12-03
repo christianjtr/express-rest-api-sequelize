@@ -92,7 +92,10 @@ export async function searchStore(
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const payload = (await response.json()) as { hits?: unknown };
+    const payload = (await response.json()) as { store?: unknown; hits?: unknown };
+    if (payload.store !== store.key) {
+      throw new Error(`Expected ${store.key}, got ${String(payload.store)}`);
+    }
     if (!Array.isArray(payload.hits)) throw new Error('Malformed search response');
     return (payload.hits as RawHit[]).map(toRow);
   } finally {
