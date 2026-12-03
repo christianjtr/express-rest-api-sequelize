@@ -15,6 +15,7 @@ function stubFetch(handler: () => Promise<Response>): () => void {
 test('maps a search hit to a row', async () => {
   const restore = stubFetch(async () =>
     Response.json({
+      store: store.key,
       hits: [
         {
           rank: 2,
@@ -47,12 +48,22 @@ test('maps a search hit to a row', async () => {
 });
 
 test('fills defaults for an unexpected hit shape', async () => {
-  const restore = stubFetch(async () => Response.json({ hits: [{}] }));
+  const restore = stubFetch(async () => Response.json({ store: store.key, hits: [{}] }));
 
   try {
     assert.deepEqual(await searchStore(store, 'portal'), [
       { rank: 1, score: 0, title: 'Unknown', section: '—', documentId: '—', url: '#' },
     ]);
+  } finally {
+    restore();
+  }
+});
+
+test('rejects a response from another store so the caller can fall back', async () => {
+  const restore = stubFetch(async () => Response.json({ store: 'memory', hits: [] }));
+
+  try {
+    await assert.rejects(searchStore(store, 'portal'), /Expected postgres, got memory/);
   } finally {
     restore();
   }
