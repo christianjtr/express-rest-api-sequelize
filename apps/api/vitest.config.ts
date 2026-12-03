@@ -8,8 +8,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: ['src/**/*.ts'],
-      exclude: ['src/index.ts', 'src/seed.ts', 'src/**/*.d.ts'],
+      // Adapters are proven by the contract suite, not by line coverage (ADR 0027).
+      include: ['src/core/**/*.ts', 'src/http/**/*.ts', 'src/config.ts', 'src/corpus.ts'],
+      exclude: ['src/**/*.d.ts'],
+      thresholds: { lines: 80 },
     },
   },
 });

@@ -24,7 +24,7 @@ durable decisions that outlive the chat.
 | [0007](./0007-extractive-answer.md) | Extractive answer with citations, no LLM in v1 | Superseded by 0018 (selection rule) |
 | [0008](./0008-pnpm-esbuild-node26.md) | pnpm workspace, esbuild, Node 26 | Accepted |
 | [0009](./0009-one-image-three-services.md) | One image, three API services | Accepted |
-| [0010](./0010-testing-and-ci.md) | Testing strategy and CI | Accepted |
+| [0010](./0010-testing-and-ci.md) | Testing strategy and CI | Accepted (coverage clause superseded by 0027) |
 | [0011](./0011-animated-showcase.md) | Animated arcade showcase | Accepted |
 | [0012](./0012-v1-scope.md) | v1 scope, language, and deferred work | Accepted |
 | [0013](./0013-repo-rename-and-legacy-tag.md) | Rename the repo and tag the legacy code | Accepted |
@@ -41,3 +41,4 @@ durable decisions that outlive the chat.
 | [0024](./0024-mongodb-atlas-vector-search.md) | MongoDB: Atlas Vector Search over one document per chunk | Accepted |
 | [0025](./0025-mongodb-image-weight.md) | MongoDB image: a compact derivative of Atlas Local | Accepted |
 | [0026](./0026-ci-three-store-contract.md) | CI validates the contract against the three stores | Accepted |
+| [0027](./0027-coverage-scope.md) | Coverage measures the unit-testable surface | Accepted |

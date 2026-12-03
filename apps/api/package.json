@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && esbuild src/index.ts --bundle --packages=external --platform=node --format=esm --outfile=dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:int": "vitest run --config vitest.int.config.ts",
     "corpus": "node scripts/build-corpus.ts",
     "openapi": "node scripts/openapi.ts",
