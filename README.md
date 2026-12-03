@@ -9,10 +9,9 @@ a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
 > extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the animated
-> showcase, and the PostgreSQL + pgvector and Qdrant adapters exist. The MongoDB adapter lands
-> next. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
-> `STORE=postgres pnpm dev` or `STORE=qdrant pnpm dev` runs against the compose services. See
-> [Roadmap](#roadmap).
+> showcase, and all three storage adapters exist. `pnpm dev` defaults to the in-memory store
+> (ADR 0020), so no Docker is needed; `STORE=postgres|mongo|qdrant pnpm dev` runs against the
+> compose services. See [Roadmap](#roadmap).
 
 ## The idea
 
@@ -50,12 +49,20 @@ pnpm dev
 containers. For the real stores:
 
 ```bash
-docker compose up -d postgres qdrant
-STORE=postgres pnpm dev   # or STORE=qdrant pnpm dev
+docker compose up -d postgres mongo qdrant
+STORE=postgres pnpm dev   # or STORE=mongo pnpm dev, STORE=qdrant pnpm dev
 ```
 
-The first boot embeds the corpus and seeds the empty store; later boots reuse it. MongoDB uses the
-same flow once its adapter lands.
+The first boot embeds the corpus and seeds the empty store; later boots reuse it.
+
+The `mongo` service builds a compact image instead of running the official one: 1.26 GB on disk
+against 2.09 GB, built once from `mongodb/mongodb-atlas-local:8.0` by dropping `mongosh`, the
+dump/restore tools and the JDK build files. It keeps `mongod`, `mongot` and the Atlas runner, so
+`$vectorSearch` is unchanged. See
+[ADR 0025](./memory/adrs/0025-mongodb-image-weight.md) for the numbers and the alternatives
+rejected. Because the runner names the replica set after the hostname, compose pins
+`hostname: mongo` and keeps `/data/configdb` in a named volume; the first boot after switching
+from the official image needs a fresh volume (`docker compose down -v`).
 
 The API listens on `http://localhost:3001`. Swagger UI is at `/docs`; the spec is served at
 `/openapi.json` and `/openapi.yaml`, and committed at [`docs/openapi.yaml`](./docs/openapi.yaml).
@@ -116,7 +123,7 @@ what was rejected. Start with:
 - [x] Seed: embed the corpus and load it into a store
 - [x] PostgreSQL + pgvector adapter
 - [x] Qdrant adapter
-- [ ] MongoDB adapter
+- [x] MongoDB adapter
 - [x] Animated showcase
 - [ ] CI, docs polish, repository rename
 

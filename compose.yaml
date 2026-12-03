@@ -30,17 +30,18 @@ services:
       start_period: 10s
 
   mongo:
-    image: mongodb/mongodb-atlas-local:8.0
+    image: rag-three-ways-mongo
+    build:
+      context: docker/mongo
+    # The Atlas runner names the replica set after the hostname. A fixed
+    # hostname keeps an existing volume usable when the container is recreated.
+    hostname: mongo
     ports:
       - "27017:27017"
     volumes:
       - mongodata:/data/db
-    healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 60s
+      - mongoconfig:/data/configdb
+    # The image defines the healthcheck (runner healthcheck); it has no mongosh.
 
   qdrant:
     image: qdrant/qdrant:v1.20.3
@@ -116,4 +117,5 @@ services:
 volumes:
   pgdata:
   mongodata:
+  mongoconfig:
   qdrantdata:
