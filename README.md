@@ -7,11 +7,12 @@ same HTTP contract. Only the storage adapter changes.
 The goal is not to crown a winner. It is to make the differences visible: how each engine models
 a chunk, how filtering works, what the query looks like, and what you give up.
 
-> **Status: in progress.** The workspace, Docker shape, the core pipeline (chunker, embedder,
+> **Status: complete.** The workspace, Docker shape, the core pipeline (chunker, embedder,
 > extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the animated
-> showcase, and all three storage adapters exist. `pnpm dev` defaults to the in-memory store
-> (ADR 0020), so no Docker is needed; `STORE=postgres|mongo|qdrant pnpm dev` runs against the
-> compose services. See [Roadmap](#roadmap).
+> showcase, all three storage adapters, and a CI pipeline that runs the contract suite against
+> each store. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
+> `STORE=postgres|mongo|qdrant pnpm dev` runs against the compose services. See
+> [Roadmap](#roadmap).
 
 ## The idea
 
@@ -94,6 +95,17 @@ pnpm openapi          # regenerate docs/openapi.yaml from the Zod schemas
 pnpm build            # esbuild bundles
 ```
 
+The contract suite writes to the stores it points at. Start them and wait for their healthchecks
+before running it:
+
+```bash
+docker compose up -d --wait postgres mongo qdrant
+pnpm test:int
+```
+
+`test:int` empties and re-seeds each store with three fixture articles, so never point it at data
+you want to keep. CI uses the same command and the same healthchecks (ADR 0026).
+
 ## Layout
 
 ```
@@ -125,7 +137,8 @@ what was rejected. Start with:
 - [x] Qdrant adapter
 - [x] MongoDB adapter
 - [x] Animated showcase
-- [ ] CI, docs polish, repository rename
+- [x] CI and docs polish
+- [ ] Repository rename to `rag-three-ways`
 
 ## License
 

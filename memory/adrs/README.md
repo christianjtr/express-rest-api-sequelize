@@ -40,3 +40,4 @@ durable decisions that outlive the chat.
 | [0023](./0023-qdrant-point-model.md) | Qdrant: one point per chunk, UUID v5 ids, payload indexes | Accepted |
 | [0024](./0024-mongodb-atlas-vector-search.md) | MongoDB: Atlas Vector Search over one document per chunk | Accepted |
 | [0025](./0025-mongodb-image-weight.md) | MongoDB image: a compact derivative of Atlas Local | Accepted |
+| [0026](./0026-ci-three-store-contract.md) | CI validates the contract against the three stores | Accepted |
