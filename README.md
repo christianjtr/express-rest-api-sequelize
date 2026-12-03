@@ -138,7 +138,7 @@ what was rejected. Start with:
 - [x] MongoDB adapter
 - [x] Animated showcase
 - [x] CI and docs polish
-- [ ] Repository rename to `rag-three-ways`
+- [x] Repository rename to `rag-three-ways`
 
 ## License
 
