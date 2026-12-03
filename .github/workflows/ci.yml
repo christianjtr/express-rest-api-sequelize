@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: OpenAPI is up to date
+        run: |
+          pnpm openapi
+          git diff --exit-code -- docs/openapi.yaml
+
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # --wait blocks until the three compose healthchecks pass. Those checks are the
+      # readiness contract for the suite; see ADR 0026.
+      - name: Start the three stores
+        run: docker compose up -d --build --wait --wait-timeout 300 postgres mongo qdrant
+      - run: pnpm test:int
+      - name: Store logs
+        if: failure()
+        run: docker compose logs --tail=100 postgres mongo qdrant
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target api -t rag-three-ways-api .
+      - run: docker build --target showcase -t rag-three-ways-showcase .
