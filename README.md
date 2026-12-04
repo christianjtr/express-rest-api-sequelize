@@ -8,7 +8,7 @@ The goal is not to crown a winner. It is to make the differences visible: how ea
 a chunk, how filtering works, what the query looks like, and what you give up.
 
 > **Status: complete.** The workspace, Docker shape, the core pipeline (chunker, embedder,
-> extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the animated
+> extractive answer), the 48-game corpus, the HTTP API with generated OpenAPI, the illustrated
 > showcase, all three storage adapters, and a CI pipeline that runs the contract suite against
 > each store. `pnpm dev` defaults to the in-memory store (ADR 0020), so no Docker is needed;
 > `STORE=postgres|mongo|qdrant pnpm dev` runs against the compose services. See
@@ -137,8 +137,10 @@ signal (ADR 0006).
 
 ## Showcase
 
-The showcase is a static one-page site: vanilla TypeScript, Motion, and SVG. It calls the three
-APIs directly from the browser:
+The showcase is a static one-page site: vanilla TypeScript, Motion, and SVG. Six chapters walk
+from the retrieval loop to chunking, embeddings, the three stores, live retrieval, and the system
+behind them; the last chapter has hand-authored architecture and request-sequence diagrams. It
+calls the three APIs directly from the browser:
 
 ```bash
 pnpm dev:showcase        # http://localhost:5173
@@ -184,7 +186,7 @@ you want to keep. CI uses the same command and the same healthchecks (ADR 0026).
 
 ```
 apps/api        one API, three store adapters (core is store-agnostic)
-apps/showcase   one animated page, vanilla TS + Motion + SVG
+apps/showcase   one illustrated page, vanilla TS + Motion + SVG
 corpus          snapshotted game articles (CC BY-SA 4.0) and sources
 docs            architecture, glossary, handoff, generated OpenAPI spec
 docker/         compact MongoDB Atlas Local derivative
@@ -224,7 +226,7 @@ what was rejected. Start with:
 - [x] PostgreSQL + pgvector adapter
 - [x] Qdrant adapter
 - [x] MongoDB adapter
-- [x] Animated showcase
+- [x] Illustrated showcase with architecture and sequence diagrams
 - [x] CI and docs polish
 - [x] Repository rename to `rag-three-ways`
 

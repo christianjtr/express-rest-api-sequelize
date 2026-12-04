@@ -35,22 +35,16 @@ export const RECORDED: Record<StoreKey, ResultRow[]> = {
     { rank: 1, score: 0.8412, title: 'Super Mario Bros.', section: 'Overview', documentId: 'super-mario-bros', url: `${WIKIPEDIA}/Super_Mario_Bros.` },
     { rank: 2, score: 0.832, title: 'The Legend of Zelda: Breath of the Wild', section: 'Gameplay', documentId: 'the-legend-of-zelda-breath-of-the-wild', url: `${WIKIPEDIA}/The_Legend_of_Zelda:_Breath_of_the_Wild` },
     { rank: 3, score: 0.8187, title: 'Super Mario 64', section: 'Gameplay', documentId: 'super-mario-64', url: `${WIKIPEDIA}/Super_Mario_64` },
-    { rank: 4, score: 0.7954, title: 'Animal Crossing: New Horizons', section: 'Development', documentId: 'animal-crossing-new-horizons', url: `${WIKIPEDIA}/Animal_Crossing:_New_Horizons` },
-    { rank: 5, score: 0.7811, title: 'Donkey Kong', section: 'Gameplay', documentId: 'donkey-kong', url: `${WIKIPEDIA}/Donkey_Kong_(1981_video_game)` },
   ],
   mongo: [
     { rank: 1, score: 0.9345, title: 'Super Mario Bros.', section: 'Overview', documentId: 'super-mario-bros', url: `${WIKIPEDIA}/Super_Mario_Bros.` },
     { rank: 2, score: 0.9271, title: 'The Legend of Zelda: Breath of the Wild', section: 'Gameplay', documentId: 'the-legend-of-zelda-breath-of-the-wild', url: `${WIKIPEDIA}/The_Legend_of_Zelda:_Breath_of_the_Wild` },
     { rank: 3, score: 0.9156, title: 'Super Mario 64', section: 'Gameplay', documentId: 'super-mario-64', url: `${WIKIPEDIA}/Super_Mario_64` },
-    { rank: 4, score: 0.8902, title: 'Animal Crossing: New Horizons', section: 'Development', documentId: 'animal-crossing-new-horizons', url: `${WIKIPEDIA}/Animal_Crossing:_New_Horizons` },
-    { rank: 5, score: 0.8744, title: 'Donkey Kong', section: 'Gameplay', documentId: 'donkey-kong', url: `${WIKIPEDIA}/Donkey_Kong_(1981_video_game)` },
   ],
   qdrant: [
     { rank: 1, score: 0.9021, title: 'Super Mario Bros.', section: 'Overview', documentId: 'super-mario-bros', url: `${WIKIPEDIA}/Super_Mario_Bros.` },
     { rank: 2, score: 0.8944, title: 'The Legend of Zelda: Breath of the Wild', section: 'Gameplay', documentId: 'the-legend-of-zelda-breath-of-the-wild', url: `${WIKIPEDIA}/The_Legend_of_Zelda:_Breath_of_the_Wild` },
     { rank: 3, score: 0.8812, title: 'Super Mario 64', section: 'Gameplay', documentId: 'super-mario-64', url: `${WIKIPEDIA}/Super_Mario_64` },
-    { rank: 4, score: 0.8607, title: 'Animal Crossing: New Horizons', section: 'Development', documentId: 'animal-crossing-new-horizons', url: `${WIKIPEDIA}/Animal_Crossing:_New_Horizons` },
-    { rank: 5, score: 0.8451, title: 'Donkey Kong', section: 'Gameplay', documentId: 'donkey-kong', url: `${WIKIPEDIA}/Donkey_Kong_(1981_video_game)` },
   ],
 };
 
@@ -88,7 +82,7 @@ export async function searchStore(
     const response = await fetch(`http://localhost:${store.port}/api/v1/search`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query, topK: 5 }),
+      body: JSON.stringify({ query, topK: 3 }),
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

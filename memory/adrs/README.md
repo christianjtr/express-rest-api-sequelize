@@ -25,7 +25,7 @@ durable decisions that outlive the chat.
 | [0008](./0008-pnpm-esbuild-node26.md) | pnpm workspace, esbuild, Node 26 | Accepted |
 | [0009](./0009-one-image-three-services.md) | One image, three API services | Accepted |
 | [0010](./0010-testing-and-ci.md) | Testing strategy and CI | Accepted (coverage clause superseded by 0027) |
-| [0011](./0011-animated-showcase.md) | Animated arcade showcase | Accepted |
+| [0011](./0011-animated-showcase.md) | Animated arcade showcase | Accepted (visual language superseded by 0028) |
 | [0012](./0012-v1-scope.md) | v1 scope, language, and deferred work | Accepted |
 | [0013](./0013-repo-rename-and-legacy-tag.md) | Rename the repo and tag the legacy code | Accepted |
 | [0014](./0014-adr-process.md) | ADR process and location | Accepted |
@@ -42,3 +42,4 @@ durable decisions that outlive the chat.
 | [0025](./0025-mongodb-image-weight.md) | MongoDB image: a compact derivative of Atlas Local | Accepted |
 | [0026](./0026-ci-three-store-contract.md) | CI validates the contract against the three stores | Accepted |
 | [0027](./0027-coverage-scope.md) | Coverage measures the unit-testable surface | Accepted |
+| [0028](./0028-showcase-illustrated-tour.md) | Illustrated showcase with arcade accents | Accepted |
