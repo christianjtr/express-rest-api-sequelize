@@ -6,12 +6,12 @@ Current state, known limits, risks, and the next sensible steps for `rag-three-w
 
 | Item | State |
 | --- | --- |
-| Baseline | `main` at `38f6ddf` (2026-12-04); this handoff lands in the showcase PR |
+| Baseline | `main` at `f1af7af` (2026-12-04); this handoff lands in the seed batching PR |
 | Status | v1 complete |
 | CI | Green on PR #9 and on the push to `main` |
 | Runtime | Node 26 (`.nvmrc`), pnpm 12.25.1 |
 | Corpus | 48 articles, 2,258 chunks, 384 dimensions |
-| Tests | 57 default (48 API unit/HTTP + 9 showcase), 40 contract |
+| Tests | 58 default (49 API unit/HTTP + 9 showcase), 40 contract |
 | Coverage | 89% lines on the unit-testable surface (ADR 0027) |
 | Images | `api` 1.46 GB, `mongo` 1.26 GB, `showcase` 103 MB |
 | Stores | PostgreSQL 18 + pgvector, Atlas Local 8.0 derivative, Qdrant 1.20.3 |
@@ -22,7 +22,7 @@ Current state, known limits, risks, and the next sensible steps for `rag-three-w
 - [x] 48-game corpus with sources and license
 - [x] Shared chunker, embedder, extractive answer, and HTTP contract
 - [x] Express 5 + Zod API with generated OpenAPI and Swagger UI
-- [x] Seeding that embeds the corpus and loads an empty store
+- [x] Seeding that embeds the corpus in bounded batches and loads an empty store
 - [x] PostgreSQL + pgvector adapter
 - [x] Qdrant adapter
 - [x] MongoDB Atlas Local adapter with `$jsonSchema` validation
@@ -120,6 +120,8 @@ These are deliberate v1 choices, not bugs. See ADR 0012.
 - No evaluation harness, so relevance claims are architectural, not measured with recall@k or MRR.
 - Scores are store-native and not comparable across stores. Only `rank` is.
 - No query-embedding cache; every search runs the model.
+- The cold seed embeds 2,258 chunks in batches of 16. It is CPU-bound, so the first seed takes
+  longer than one large batch, but peak memory stays bounded.
 
 **Operations**
 
