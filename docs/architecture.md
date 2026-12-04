@@ -61,6 +61,10 @@ accepts a response whose `store` matches its key; otherwise the caller falls bac
 the committed sample, and marks the card offline. CORS is permissive for this local origin
 (ADR 0021).
 
+The tour has six chapters: the loop, chunking, embeddings, the three stores, live retrieval, and
+a final system chapter. That chapter has hand-authored architecture and sequence diagrams that
+mirror this document; update them together when the runtime shape or request path changes.
+
 ## The Store port
 
 ```ts

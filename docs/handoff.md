@@ -6,12 +6,12 @@ Current state, known limits, risks, and the next sensible steps for `rag-three-w
 
 | Item | State |
 | --- | --- |
-| Baseline | `main` at `5395ffd` (2026-12-03); this handoff lands in the docs PR that follows |
+| Baseline | `main` at `38f6ddf` (2026-12-04); this handoff lands in the showcase PR |
 | Status | v1 complete |
 | CI | Green on PR #9 and on the push to `main` |
 | Runtime | Node 26 (`.nvmrc`), pnpm 12.25.1 |
 | Corpus | 48 articles, 2,258 chunks, 384 dimensions |
-| Tests | 53 default (48 API unit/HTTP + 5 showcase), 40 contract |
+| Tests | 57 default (48 API unit/HTTP + 9 showcase), 40 contract |
 | Coverage | 89% lines on the unit-testable surface (ADR 0027) |
 | Images | `api` 1.46 GB, `mongo` 1.26 GB, `showcase` 103 MB |
 | Stores | PostgreSQL 18 + pgvector, Atlas Local 8.0 derivative, Qdrant 1.20.3 |
@@ -27,7 +27,7 @@ Current state, known limits, risks, and the next sensible steps for `rag-three-w
 - [x] Qdrant adapter
 - [x] MongoDB Atlas Local adapter with `$jsonSchema` validation
 - [x] Compact MongoDB image (ADR 0025)
-- [x] Animated showcase that queries the three APIs side by side
+- [x] Illustrated showcase with architecture and sequence diagrams, querying the three APIs side by side
 - [x] CI that runs lint, typecheck, tests, build, OpenAPI drift, contract tests, and image builds
 - [x] Repository rename to `rag-three-ways` and default branch `main`
 
@@ -194,7 +194,7 @@ These settings live in GitHub, not in this repository.
 **About**
 
 ```text
-One RAG pipeline, three vector stores: PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant. Same corpus, chunker, embedder, and HTTP contract — only the storage adapter changes. Node 26 + TypeScript, with ADRs, contract tests, an animated showcase, and extractive answers (no LLM in v1).
+One RAG pipeline, three vector stores: PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant. Same corpus, chunker, embedder, and HTTP contract — only the storage adapter changes. Node 26 + TypeScript, with ADRs, contract tests, an illustrated showcase, and extractive answers (no LLM in v1).
 ```
 
 **Topics**
@@ -207,7 +207,7 @@ Optional command if `gh` is authenticated:
 
 ```bash
 gh repo edit christianjtr/rag-three-ways \
-  --description "One RAG pipeline, three vector stores: PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant. Same corpus, chunker, embedder, and HTTP contract — only the storage adapter changes. Node 26 + TypeScript, with ADRs, contract tests, an animated showcase, and extractive answers (no LLM in v1)." \
+  --description "One RAG pipeline, three vector stores: PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant. Same corpus, chunker, embedder, and HTTP contract — only the storage adapter changes. Node 26 + TypeScript, with ADRs, contract tests, an illustrated showcase, and extractive answers (no LLM in v1)." \
   --add-topic rag,retrieval-augmented-generation,vector-database,vector-search,pgvector,postgresql,mongodb,mongodb-atlas,qdrant,embeddings,semantic-search,typescript,nodejs,docker,openapi,onnx,ai-engineering,database-comparison,software-architecture,portfolio-project
 ```
 

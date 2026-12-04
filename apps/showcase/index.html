@@ -5,258 +5,689 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="The same RAG pipeline, chunker, and embeddings compared across PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant."
+      content="Search first, answer second: the same RAG pipeline on PostgreSQL + pgvector, MongoDB Atlas Local, and Qdrant, explained with pictures."
     />
-    <meta name="theme-color" content="#070812" />
-    <title>rag-three-ways · one pipeline, three vaults</title>
+    <meta name="theme-color" content="#f4ebe0" />
+    <meta property="og:title" content="RAG: Three Ways · an illustrated tour" />
+    <meta
+      property="og:description"
+      content="One RAG pipeline, three vector stores, and the same question. An illustrated tour with a live side-by-side comparison."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://github.com/christianjtr/rag-three-ways" />
+    <title>RAG: Three Ways · an illustrated tour</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f4ebe0'/%3E%3Cpath d='M7 10h18M7 17h18M7 24h18' stroke='%231d1b18' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='10' r='2.2' fill='%233567e8'/%3E%3Ccircle cx='10' cy='17' r='2.2' fill='%230f8a5f'/%3E%3Ccircle cx='10' cy='24' r='2.2' fill='%23d43a72'/%3E%3C/svg%3E"
+    />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="scanlines" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow" data-reveal>// one pipeline · three vaults</p>
-          <h1 data-reveal>
-            <span class="title-line">RAG</span>
-            <span class="title-line title-accent">THREE</span>
-            <span class="title-line">WAYS</span>
-          </h1>
-          <p class="lede" data-reveal>
-            Same corpus. Same chunker. Same 384-dimensional embeddings. Same HTTP contract.
-            The only thing that changes is where the vectors live.
-          </p>
-          <div class="hero-actions" data-reveal>
-            <a class="btn" href="#retrieval">Run the query</a>
-            <a class="btn ghost" href="https://github.com/christianjtr/express-rest-api-sequelize/tree/master/memory/adrs">
-              Read the ADRs
-            </a>
-          </div>
-          <ul class="hero-stats" data-reveal>
-            <li><strong>48</strong><span>games</span></li>
-            <li><strong>2,258</strong><span>chunks</span></li>
-            <li><strong>384</strong><span>dims</span></li>
-            <li><strong>3</strong><span>vaults</span></li>
-          </ul>
-        </div>
-
-        <div class="hero-art" data-reveal aria-hidden="true">
-          <svg class="cabinet" viewBox="0 0 220 264" fill="none">
-            <rect x="22" y="8" width="176" height="248" fill="#10152a" stroke="#3a4568" stroke-width="4" />
-            <rect x="38" y="24" width="144" height="100" fill="#070812" stroke="#5b8cff" stroke-width="4" />
-            <rect x="52" y="40" width="112" height="9" fill="#5b8cff" />
-            <rect x="52" y="59" width="78" height="9" fill="#4ee39a" />
-            <rect x="52" y="78" width="98" height="9" fill="#ff5c8a" />
-            <rect x="52" y="97" width="62" height="9" fill="#ffd447" />
-            <rect x="38" y="140" width="144" height="54" fill="#0d1120" stroke="#3a4568" stroke-width="4" />
-            <circle cx="64" cy="167" r="11" fill="#ffd447" stroke="#070812" stroke-width="3" />
-            <rect x="90" y="152" width="11" height="30" fill="#5b8cff" />
-            <rect x="109" y="159" width="11" height="23" fill="#4ee39a" />
-            <circle cx="150" cy="167" r="10" fill="#ff5c8a" stroke="#070812" stroke-width="3" />
-            <rect x="38" y="210" width="144" height="30" fill="#0b0f1c" stroke="#3a4568" stroke-width="4" />
-            <rect x="50" y="221" width="58" height="8" fill="#3a4568" />
-            <rect x="118" y="221" width="50" height="8" fill="#3a4568" />
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="RAG: Three Ways, back to top">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="6" cy="6" r="2" fill="#3567e8" />
+            <circle cx="6" cy="12" r="2" fill="#0f8a5f" />
+            <circle cx="6" cy="18" r="2" fill="#d43a72" />
           </svg>
-          <span class="cabinet-glow" aria-hidden="true"></span>
-        </div>
-      </div>
+          <span>rag<span class="brand-sep">:</span>three<span class="brand-sep">:</span>ways</span>
+        </a>
 
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>48 GAMES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 VAULTS ▸ 1 CONTRACT ▸ </span>
-          <span>48 GAMES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 VAULTS ▸ 1 CONTRACT ▸ </span>
-        </div>
-      </div>
+        <nav class="chapter-nav" aria-label="Chapters">
+          <a href="#loop"><span>01</span> Loop</a>
+          <a href="#chunks"><span>02</span> Chunks</a>
+          <a href="#meaning"><span>03</span> Meaning</a>
+          <a href="#stores"><span>04</span> Stores</a>
+          <a href="#live"><span>05</span> Live</a>
+          <a href="#system"><span>06</span> System</a>
+        </nav>
 
-      <a class="scroll-cue" href="#pipeline">SCROLL · INSERT COIN <span>▾</span></a>
+        <a class="gh-link" href="https://github.com/christianjtr/rag-three-ways">GitHub ↗</a>
+      </div>
+      <div class="progress" aria-hidden="true"><span data-progress></span></div>
     </header>
 
-    <main>
-      <section class="scene" id="pipeline">
-        <div class="wrap">
-          <p class="kicker" data-reveal>01 / Pipeline</p>
-          <h2 data-reveal>One conveyor.<br />Three destinations.</h2>
-          <p class="scene-copy" data-reveal>
-            The corpus is read once. The chunker and the embedder are shared code, not per-store
-            forks. Every flavor receives the same chunk ids and the same vectors.
-          </p>
-
-          <div class="pipeline-wrap" data-reveal>
-            <ol class="pipeline">
-              <li class="pipe-step">
-                <span class="pipe-glyph" aria-hidden="true">▤</span>
-                <strong>CORPUS</strong>
-                <span>48 games</span>
-                <small>corpus/games.jsonl</small>
-              </li>
-              <li class="pipe-step">
-                <span class="pipe-glyph" aria-hidden="true">▥</span>
-                <strong>CHUNKER</strong>
-                <span>2,258 chunks</span>
-                <small>900 chars · 180 overlap</small>
-              </li>
-              <li class="pipe-step">
-                <span class="pipe-glyph" aria-hidden="true">≋</span>
-                <strong>EMBEDDER</strong>
-                <span>384 dims</span>
-                <small>all-MiniLM-L6-v2</small>
-              </li>
-              <li class="pipe-step">
-                <span class="pipe-glyph" aria-hidden="true">▦</span>
-                <strong>STORE</strong>
-                <span>1 contract</span>
-                <small>postgres | mongo | qdrant</small>
-              </li>
-            </ol>
-            <span class="packet" aria-hidden="true"></span>
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-reveal>An illustrated tour · no AI background needed</p>
+            <h1 data-reveal>
+              Same question.<br />
+              <span class="hl">Three places<br />to look.</span>
+            </h1>
+            <p class="lede" data-reveal>
+              A RAG app searches before it answers. This one searches the same 48 game articles in
+              PostgreSQL, MongoDB, and Qdrant — and changes nothing else.
+            </p>
+            <div class="hero-actions" data-reveal>
+              <a class="btn" href="#loop">Start the tour ↓</a>
+              <a class="btn secondary" href="#live">Run a live query</a>
+            </div>
+            <p class="hero-note" data-reveal>
+              Sample data works offline · no LLM in v1: answers quote their sources
+            </p>
+            <ul class="hero-stats" data-reveal>
+              <li><strong>48</strong><span>articles</span></li>
+              <li><strong>2,258</strong><span>chunks</span></li>
+              <li><strong>384</strong><span>numbers each</span></li>
+              <li><strong>3</strong><span>stores</span></li>
+            </ul>
           </div>
 
-          <p class="code-line" data-reveal>
-            <span class="code-prompt">$</span> chunk.id = <span class="code-accent">articleId:sectionSlug:position</span>
-          </p>
+          <div class="hero-art" data-reveal aria-hidden="true">
+            <svg viewBox="0 0 560 480" fill="none">
+              <defs>
+                <pattern id="hero-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="2" r="1.2" fill="#c9bda9" />
+                </pattern>
+              </defs>
+              <rect x="28" y="150" width="504" height="280" rx="24" fill="url(#hero-dots)" opacity=".55" />
+              <ellipse cx="280" cy="430" rx="238" ry="26" fill="#ddd3c5" opacity=".55" />
+
+              <g transform="translate(150 34)">
+                <rect x="0" y="0" width="260" height="82" rx="14" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2.5" />
+                <circle cx="27" cy="28" r="10" stroke="#1d1b18" stroke-width="2.2" />
+                <path d="m35 36 8 8" stroke="#1d1b18" stroke-width="2.2" stroke-linecap="round" />
+                <text x="48" y="28" class="art-title">Which games did</text>
+                <text x="48" y="46" class="art-title">Nintendo develop?</text>
+                <text x="48" y="65" class="art-mono art-muted">natural language · no syntax</text>
+              </g>
+              <path d="M280 126v54" stroke="#1d1b18" stroke-width="2" stroke-dasharray="5 5" />
+              <path d="m273 174 7 8 7-8" stroke="#1d1b18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <g class="shelf">
+                <polygon points="35,205 55,185 200,185 180,205" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="35" y="205" width="145" height="170" fill="#f9f2e8" stroke="#1d1b18" stroke-width="2.5" />
+                <polygon points="180,205 200,185 200,355 180,375" fill="#efe4d4" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M35 262h145M35 318h145" stroke="#1d1b18" stroke-width="2" />
+                <rect x="51" y="215" width="22" height="40" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="78" y="221" width="19" height="34" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="102" y="211" width="26" height="44" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="133" y="223" width="20" height="32" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="51" y="270" width="27" height="41" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="83" y="276" width="21" height="35" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="109" y="266" width="25" height="45" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="51" y="326" width="23" height="38" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="79" y="332" width="27" height="32" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="111" y="322" width="20" height="42" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <text x="107" y="174" text-anchor="middle" class="art-mono art-muted">pgvector</text>
+                <circle cx="48" cy="400" r="5" fill="#3567e8" stroke="#1d1b18" stroke-width="1.5" />
+                <text x="60" y="404" class="art-title">POSTGRES</text>
+              </g>
+
+              <g class="shelf">
+                <polygon points="207,205 227,185 372,185 352,205" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="207" y="205" width="145" height="170" fill="#f9f2e8" stroke="#1d1b18" stroke-width="2.5" />
+                <polygon points="352,205 372,185 372,355 352,375" fill="#efe4d4" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M207 262h145M207 318h145" stroke="#1d1b18" stroke-width="2" />
+                <rect x="223" y="215" width="22" height="40" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="250" y="221" width="19" height="34" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="274" y="211" width="26" height="44" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="305" y="223" width="20" height="32" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="223" y="270" width="27" height="41" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="255" y="276" width="21" height="35" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="281" y="266" width="25" height="45" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="223" y="326" width="23" height="38" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="251" y="332" width="27" height="32" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="283" y="322" width="20" height="42" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <text x="279" y="174" text-anchor="middle" class="art-mono art-muted">Atlas Local</text>
+                <circle cx="220" cy="400" r="5" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.5" />
+                <text x="232" y="404" class="art-title">MONGO</text>
+              </g>
+
+              <g class="shelf">
+                <polygon points="379,205 399,185 544,185 524,205" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="379" y="205" width="145" height="170" fill="#f9f2e8" stroke="#1d1b18" stroke-width="2.5" />
+                <polygon points="524,205 544,185 544,355 524,375" fill="#efe4d4" stroke="#1d1b18" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M379 262h145M379 318h145" stroke="#1d1b18" stroke-width="2" />
+                <rect x="395" y="215" width="22" height="40" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="422" y="221" width="19" height="34" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="446" y="211" width="26" height="44" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="477" y="223" width="20" height="32" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="395" y="270" width="27" height="41" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="427" y="276" width="21" height="35" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="453" y="266" width="25" height="45" rx="2" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="395" y="326" width="23" height="38" rx="2" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="423" y="332" width="27" height="32" rx="2" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                <rect x="455" y="322" width="20" height="42" rx="2" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                <text x="451" y="174" text-anchor="middle" class="art-mono art-muted">points + payload</text>
+                <circle cx="392" cy="400" r="5" fill="#d43a72" stroke="#1d1b18" stroke-width="1.5" />
+                <text x="404" y="404" class="art-title">QDRANT</text>
+              </g>
+
+              <g class="art-muted" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M92 106h12M98 100v12" />
+                <path d="M476 250h10M481 245v10" />
+                <path d="M65 320h9M69.5 315.5v9" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-track">
+            <span>48 GAME ARTICLES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 STORES ▸ 1 CONTRACT ▸ </span>
+            <span>48 GAME ARTICLES ▸ 2,258 CHUNKS ▸ 384 DIMENSIONS ▸ 3 STORES ▸ 1 CONTRACT ▸ </span>
+          </div>
         </div>
       </section>
 
-      <section class="scene" id="chunking">
+      <section class="chapter" id="loop" aria-labelledby="loop-title">
         <div class="wrap">
-          <p class="kicker" data-reveal>02 / Chunking</p>
-          <h2 data-reveal>Cut on sections,<br />not on vibes.</h2>
-          <p class="scene-copy" data-reveal>
-            Each section is split by a character budget with a small overlap, so a sentence that
-            crosses the cut still appears whole in one chunk. Deterministic ids mean the same chunk
-            exists in all three stores.
-          </p>
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>01</span> The loop</p>
+            <h2 id="loop-title" data-reveal>Search first.<br />Answer second.</h2>
+            <p class="lede" data-reveal>
+              RAG means retrieval-augmented generation. Strip the jargon and it is a habit: find the
+              right pages before you answer.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
+              <p>Look things up first, then answer with the sources. The sources are the point.</p>
+            </aside>
+          </header>
 
-          <div class="chunk-demo" data-reveal>
-            <div class="chunk-source">
-              <div class="chunk-source-head">
-                <span>PORTAL · DEVELOPMENT</span>
-                <span>1,492 chars</span>
+          <div class="tour" data-tour data-reveal>
+            <div class="tour-stage">
+              <div class="loop-stage" aria-hidden="true">
+                <span class="loop-track"></span>
+                <span class="loop-packet"></span>
+                <div class="loop-node is-lit" data-scene-step="1">
+                  <span class="node-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                      <path d="M9.7 9.3a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2 1-1.2 1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <strong>Ask</strong>
+                  <small>natural language</small>
+                </div>
+                <div class="loop-node" data-scene-step="2">
+                  <span class="node-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect x="4" y="4" width="5" height="5" rx="1" stroke="currentColor" stroke-width="2" />
+                      <rect x="15" y="4" width="5" height="5" rx="1" stroke="currentColor" stroke-width="2" />
+                      <rect x="4" y="15" width="5" height="5" rx="1" stroke="currentColor" stroke-width="2" />
+                      <rect x="15" y="15" width="5" height="5" rx="1" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                  </span>
+                  <strong>Embed</strong>
+                  <small>384 numbers</small>
+                </div>
+                <div class="loop-node" data-scene-step="3">
+                  <span class="node-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="7" cy="6" r="1.6" fill="currentColor" />
+                      <circle cx="7" cy="12" r="1.6" fill="currentColor" />
+                      <circle cx="7" cy="18" r="1.6" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <strong>Find</strong>
+                  <small>nearest chunks</small>
+                </div>
+                <div class="loop-node" data-scene-step="4">
+                  <span class="node-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M6 10h4v4H7.5A2.5 2.5 0 0 1 5 11.5V10h1Zm9 0h4v4h-2.5A2.5 2.5 0 0 1 14 11.5V10h1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                      <path d="M7 6c0-1.1.9-2 2-2M17 6c0-1.1-.9-2-2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <strong>Answer</strong>
+                  <small>with citations</small>
+                </div>
               </div>
+            </div>
+
+            <div class="tour-panel">
+              <div class="tour-top">
+                <span class="tour-count">Step <b data-tour-count>1</b> / <span data-tour-total>4</span></span>
+                <span class="tour-hint">← →</span>
+              </div>
+              <div class="tour-copy">
+                <article class="is-active" data-copy-step="1">
+                  <h3>Ask in normal language</h3>
+                  <p>You type a question. No keywords, no query syntax, no special operators.</p>
+                </article>
+                <article data-copy-step="2">
+                  <h3>Turn it into numbers</h3>
+                  <p>
+                    The shared embedder turns the question into a 384-number vector: a coordinate
+                    for meaning. The stores never see the raw question.
+                  </p>
+                </article>
+                <article data-copy-step="3">
+                  <h3>Find the closest chunks</h3>
+                  <p>
+                    The store ranks chunk vectors by similarity. Metadata filters can narrow the
+                    candidates before the distance is computed.
+                  </p>
+                </article>
+                <article data-copy-step="4">
+                  <h3>Answer with the sources</h3>
+                  <p>
+                    The app quotes the best passages and links each one. In v1, no LLM writes new
+                    prose: the answer is assembled from retrieved text.
+                  </p>
+                </article>
+              </div>
+              <p class="sr-only" data-tour-announce aria-live="polite"></p>
+              <div class="tour-controls">
+                <button type="button" class="tour-btn" data-tour-prev>Back</button>
+                <button type="button" class="tour-btn primary" data-tour-next>Next</button>
+              </div>
+              <div class="tour-dots" data-tour-dots role="group" aria-label="Diagram steps"></div>
+            </div>
+          </div>
+
+          <figure class="answer-card" data-reveal>
+            <div class="answer-head">
+              <span>Answer</span>
+              <span class="answer-kind">extractive · cited</span>
+            </div>
+            <blockquote>
+              “Nintendo developed Super Mario Bros. as a platform game for the Nintendo
+              Entertainment System. The series follows Mario, a plumber, through the Mushroom
+              Kingdom.”
+            </blockquote>
+            <figcaption>
+              Sources:
+              <a href="https://en.wikipedia.org/wiki/Super_Mario_Bros." target="_blank" rel="noreferrer">Super Mario Bros.</a>
+              <span>·</span>
+              <a href="https://en.wikipedia.org/wiki/Super_Mario_64" target="_blank" rel="noreferrer">Super Mario 64</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="chunks" aria-labelledby="chunks-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>02</span> Chunking</p>
+            <h2 id="chunks-title" data-reveal>Cut the article into findable pieces.</h2>
+            <p class="lede" data-reveal>
+              A whole article is too broad to match. A single sentence is too narrow to explain
+              anything. A chunk is the middle.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
+              <p>Chunks are the unit of search: small enough to find, big enough to make sense.</p>
+            </aside>
+          </header>
+
+          <div class="tour" data-tour data-reveal>
+            <div class="tour-stage">
+              <div class="chunk-stage" aria-hidden="true">
+                <div class="chunk-source">
+                  <div class="chunk-source-head">
+                    <span>PORTAL · DEVELOPMENT</span>
+                    <span>1,492 chars</span>
+                  </div>
+                  <p>
+                    Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
+                    Half-Life 2 in The Orange Box. The team started from Narbacular Drop, a student
+                    project, and rebuilt the portal mechanic around a new fiction. Playtesters needed
+                    clearer cues, so the developers added signs, lights, and the voice of GLaDOS to
+                    guide them through the test chambers without breaking the puzzle.
+                  </p>
+                  <span class="chunk-cut cut-a"></span>
+                  <span class="chunk-cut cut-b"></span>
+                  <span class="chunk-blade"></span>
+                </div>
+
+                <div class="chunk-stack">
+                  <article class="chunk-card">
+                    <span class="chunk-id">portal:development:1</span>
+                    <span class="chunk-chars">900 chars</span>
+                    <p>
+                      Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
+                      Half-Life 2 in The Orange Box.
+                    </p>
+                  </article>
+                  <article class="chunk-card">
+                    <span class="chunk-id">portal:development:2</span>
+                    <span class="chunk-chars">900 chars</span>
+                    <span class="chunk-overlap">↺ 180 chars repeat</span>
+                    <p>
+                      The team started from Narbacular Drop, a student project, and rebuilt the
+                      portal mechanic around a new fiction. Playtesters needed clearer cues.
+                    </p>
+                  </article>
+                  <article class="chunk-card">
+                    <span class="chunk-id">portal:development:3</span>
+                    <span class="chunk-chars">612 chars</span>
+                    <span class="chunk-overlap">↺ 180 chars repeat</span>
+                    <p>
+                      The developers added signs, lights, and the voice of GLaDOS to guide players
+                      through the test chambers without breaking the puzzle.
+                    </p>
+                  </article>
+                </div>
+              </div>
+              <p class="stage-note">900 characters per chunk · 180 characters of overlap · deterministic ids</p>
+            </div>
+
+            <div class="tour-panel">
+              <div class="tour-top">
+                <span class="tour-count">Step <b data-tour-count>1</b> / <span data-tour-total>3</span></span>
+                <span class="tour-hint">← →</span>
+              </div>
+              <div class="tour-copy">
+                <article class="is-active" data-copy-step="1">
+                  <h3>Start with one section</h3>
+                  <p>
+                    An article section is long enough to explain something, but too long to match
+                    as one unit. The chunker works section by section.
+                  </p>
+                </article>
+                <article data-copy-step="2">
+                  <h3>Cut every 900 characters</h3>
+                  <p>
+                    It prefers paragraph breaks, then sentence breaks, then a hard cut. The same
+                    chunk ids and boundaries exist in all three stores.
+                  </p>
+                </article>
+                <article data-copy-step="3">
+                  <h3>Repeat the last 180 characters</h3>
+                  <p>
+                    The overlap keeps a sentence that crosses a cut intact in at least one chunk.
+                    It costs a little storage and buys context.
+                  </p>
+                </article>
+              </div>
+              <p class="sr-only" data-tour-announce aria-live="polite"></p>
+              <div class="tour-controls">
+                <button type="button" class="tour-btn" data-tour-prev>Back</button>
+                <button type="button" class="tour-btn primary" data-tour-next>Next</button>
+              </div>
+              <div class="tour-dots" data-tour-dots role="group" aria-label="Diagram steps"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="meaning" aria-labelledby="meaning-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>03</span> Embeddings</p>
+            <h2 id="meaning-title" data-reveal>Similar meaning, nearby numbers.</h2>
+            <p class="lede" data-reveal>
+              A computer cannot compare paragraphs directly. It compares lists of numbers. An
+              embedding model turns each chunk into 384 of them.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
               <p>
-                Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
-                Half-Life 2 in The Orange Box. The team started from Narbacular Drop, a student
-                project, and rebuilt the portal mechanic around a new fiction. Playtesters needed
-                clearer cues, so the developers added signs, lights, and the voice of GLaDOS to
-                guide them through the test chambers without breaking the puzzle.
+                An embedding is meaning as coordinates. A vector store is a database that finds the
+                nearest coordinates.
               </p>
-              <span class="blade" data-blade aria-hidden="true"></span>
+            </aside>
+          </header>
+
+          <div class="tour" data-tour data-reveal>
+            <div class="tour-stage">
+              <div class="meaning-stage" aria-hidden="true">
+                <svg class="meaning-map" viewBox="0 0 520 340" fill="none">
+                  <ellipse class="map-cluster cluster-green" cx="150" cy="112" rx="100" ry="68" transform="rotate(-8 150 112)" />
+                  <ellipse class="map-cluster cluster-blue" cx="405" cy="128" rx="82" ry="58" />
+                  <ellipse class="map-cluster cluster-pink" cx="265" cy="262" rx="88" ry="40" />
+
+                  <g class="map-body">
+                    <circle class="map-dot dot-green" cx="92" cy="82" r="7" />
+                    <text x="103" y="86" class="map-label">Mario</text>
+                    <circle class="map-dot dot-green" cx="145" cy="62" r="7" />
+                    <text x="156" y="66" class="map-label">Zelda</text>
+                    <circle class="map-dot dot-green" cx="100" cy="140" r="7" />
+                    <text x="111" y="144" class="map-label">Animal Crossing</text>
+                    <circle class="map-dot dot-green" cx="168" cy="145" r="7" />
+                    <text x="179" y="149" class="map-label">Donkey Kong</text>
+
+                    <circle class="map-dot dot-blue" cx="390" cy="102" r="7" />
+                    <text x="401" y="106" class="map-label">Portal</text>
+                    <circle class="map-dot dot-blue" cx="432" cy="142" r="7" />
+                    <text x="443" y="146" class="map-label">Half-Life</text>
+                    <circle class="map-dot dot-blue" cx="370" cy="164" r="7" />
+                    <text x="381" y="168" class="map-label">Team Fortress</text>
+
+                    <circle class="map-dot dot-pink" cx="258" cy="250" r="7" />
+                    <text x="269" y="254" class="map-label">Halo</text>
+                    <circle class="map-dot dot-pink" cx="310" cy="274" r="7" />
+                    <text x="321" y="278" class="map-label">Doom</text>
+                  </g>
+
+                  <g class="map-query">
+                    <path d="M247 55 256 63 265 55 274 63 283 55" stroke="#1d1b18" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M257 68 253 92 261 92 257 68Z" fill="#1d1b18" />
+                    <path d="M257 92 92 82M257 92 145 62M257 92 100 140" stroke="#1d1b18" stroke-width="1.4" stroke-dasharray="4 5" opacity=".55" />
+                    <rect x="292" y="42" width="126" height="30" rx="8" fill="#fff0b8" stroke="#1d1b18" stroke-width="1.6" />
+                    <text x="303" y="61" class="map-label">your question</text>
+                  </g>
+
+                  <g class="map-axis">
+                    <path d="M430 312h58M430 312v-42" stroke="#6b6459" stroke-width="1.4" stroke-linecap="round" />
+                    <text x="488" y="328" text-anchor="end" class="map-label muted">cartoon map</text>
+                  </g>
+                </svg>
+
+                <div class="vector-card">
+                  <div class="vector-head">
+                    <span class="vector-tag">chunk.vector</span>
+                    <span>384 numbers</span>
+                  </div>
+                  <svg viewBox="0 0 200 116" fill="none">
+                    <g stroke="#1d1b18" stroke-width="1">
+                      <rect x="8" y="58" width="6" height="42" fill="#3567e8" />
+                      <rect x="17" y="44" width="6" height="56" fill="#0f8a5f" />
+                      <rect x="26" y="70" width="6" height="30" fill="#d43a72" />
+                      <rect x="35" y="34" width="6" height="66" fill="#ffd447" />
+                      <rect x="44" y="54" width="6" height="46" fill="#3567e8" />
+                      <rect x="53" y="22" width="6" height="78" fill="#0f8a5f" />
+                      <rect x="62" y="62" width="6" height="38" fill="#d43a72" />
+                      <rect x="71" y="40" width="6" height="60" fill="#ffd447" />
+                      <rect x="80" y="16" width="6" height="84" fill="#3567e8" />
+                      <rect x="89" y="50" width="6" height="50" fill="#0f8a5f" />
+                      <rect x="98" y="68" width="6" height="32" fill="#d43a72" />
+                      <rect x="107" y="30" width="6" height="70" fill="#ffd447" />
+                      <rect x="116" y="46" width="6" height="54" fill="#3567e8" />
+                      <rect x="125" y="60" width="6" height="40" fill="#0f8a5f" />
+                      <rect x="134" y="24" width="6" height="76" fill="#d43a72" />
+                      <rect x="143" y="38" width="6" height="62" fill="#ffd447" />
+                      <rect x="152" y="56" width="6" height="44" fill="#3567e8" />
+                      <rect x="161" y="28" width="6" height="72" fill="#0f8a5f" />
+                      <rect x="170" y="64" width="6" height="36" fill="#d43a72" />
+                      <rect x="179" y="48" width="6" height="52" fill="#ffd447" />
+                    </g>
+                    <text x="8" y="12" class="map-label muted">[0.12, −0.04, 0.88, …]</text>
+                  </svg>
+                  <p class="vector-note">Same model for all three stores: all-MiniLM-L6-v2.</p>
+                </div>
+              </div>
+              <p class="stage-note">Illustration, not real coordinates. A real projection is deferred to v1.1.</p>
             </div>
 
-            <div class="chunk-stack">
-              <article class="chunk-card" data-chunk>
-                <span class="chunk-id">portal:development:1</span>
-                <span class="chunk-chars">900 chars</span>
-                <p>
-                  Valve developed Portal as a short puzzle game bundled with Team Fortress 2 and
-                  Half-Life 2 in The Orange Box.
-                </p>
-              </article>
-              <article class="chunk-card" data-chunk>
-                <span class="chunk-id">portal:development:2</span>
-                <span class="chunk-chars">900 chars · ↺ 180 overlap</span>
-                <p>
-                  The team started from Narbacular Drop, a student project, and rebuilt the portal
-                  mechanic around a new fiction. Playtesters needed clearer cues.
-                </p>
-              </article>
-              <article class="chunk-card" data-chunk>
-                <span class="chunk-id">portal:development:3</span>
-                <span class="chunk-chars">612 chars · ↺ 180 overlap</span>
-                <p>
-                  The developers added signs, lights, and the voice of GLaDOS to guide players
-                  through the test chambers without breaking the puzzle.
-                </p>
-              </article>
+            <div class="tour-panel">
+              <div class="tour-top">
+                <span class="tour-count">Step <b data-tour-count>1</b> / <span data-tour-total>3</span></span>
+                <span class="tour-hint">← →</span>
+              </div>
+              <div class="tour-copy">
+                <article class="is-active" data-copy-step="1">
+                  <h3>Every chunk becomes 384 numbers</h3>
+                  <p>
+                    The model is the same for all three stores. The numbers are the chunk's
+                    coordinates for meaning; the raw text is still stored beside them.
+                  </p>
+                </article>
+                <article data-copy-step="2">
+                  <h3>Similar meanings land close</h3>
+                  <p>
+                    Texts about plumbers and mushrooms sit near each other. Texts about spaceships
+                    sit elsewhere. Distance stands in for similarity.
+                  </p>
+                </article>
+                <article data-copy-step="3">
+                  <h3>The question lands nearby too</h3>
+                  <p>
+                    Search embeds the question, then asks for the nearest chunk points. Close means
+                    similar, not correct: the answer still comes from the text.
+                  </p>
+                </article>
+              </div>
+              <p class="sr-only" data-tour-announce aria-live="polite"></p>
+              <div class="tour-controls">
+                <button type="button" class="tour-btn" data-tour-prev>Back</button>
+                <button type="button" class="tour-btn primary" data-tour-next>Next</button>
+              </div>
+              <div class="tour-dots" data-tour-dots role="group" aria-label="Diagram steps"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="scene" id="vaults">
+      <section class="chapter" id="stores" aria-labelledby="stores-title">
         <div class="wrap">
-          <p class="kicker" data-reveal>03 / The three vaults</p>
-          <h2 data-reveal>Same vectors.<br />Three storage models.</h2>
-          <p class="scene-copy" data-reveal>
-            The port is identical. The schema, the index, and the filter syntax are not. That is
-            the whole comparison.
-          </p>
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>04</span> The three stores</p>
+            <h2 id="stores-title" data-reveal>Same vector.<br />Three filing systems.</h2>
+            <p class="lede" data-reveal>
+              The app hands the same chunk, metadata, and vector to every store. What changes is how
+              the store files them and how you ask for them back.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
+              <p>
+                A vector store is a database tuned for “find the nearest vectors”. These three differ
+                in what else they give you.
+              </p>
+            </aside>
+          </header>
 
-          <div class="vault-grid">
-            <article class="vault-card panel" data-store="postgres" data-reveal>
-              <div class="vault-top">
-                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <rect x="6" y="10" width="52" height="44" stroke="currentColor" stroke-width="3" />
-                  <path d="M6 22h52M6 34h52M6 46h52M20 10v44M44 10v44" stroke="currentColor" stroke-width="3" />
-                </svg>
-                <span class="vault-tag">pgvector/pgvector:pg18</span>
+          <div class="same-strip" data-reveal>
+            <span class="same-label">Same input</span>
+            <span class="same-chip">chunk.id</span>
+            <span class="same-chip">metadata</span>
+            <span class="same-chip">vector[384]</span>
+            <span class="same-arrow" aria-hidden="true">→</span>
+            <span class="same-target">postgres · mongo · qdrant</span>
+          </div>
+
+          <div class="store-grid">
+            <article class="store-card" data-store="postgres" data-reveal>
+              <header class="store-head">
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>PostgreSQL</h3>
+                <span class="store-tag">pgvector</span>
+              </header>
+              <p class="store-sub">Vectors next to relational data.</p>
+              <div class="mini-canvas">
+                <div class="mini-table" aria-hidden="true">
+                  <div class="mini-row mini-head"><span>id</span><span>title</span><span class="vec">vector(384)</span></div>
+                  <div class="mini-row"><span>portal:2</span><span>Portal</span><span class="vec">0.12 …</span></div>
+                  <div class="mini-row"><span>zelda:4</span><span>Zelda</span><span class="vec">−0.04 …</span></div>
+                  <div class="mini-row"><span>halo:1</span><span>Halo</span><span class="vec">0.88 …</span></div>
+                </div>
+                <span class="mini-caption">one row per chunk · HNSW index</span>
               </div>
-              <h3>PostgreSQL</h3>
-              <p class="vault-sub">vectors next to relational data</p>
               <dl class="vault-facts">
-                <div><dt>Unit</dt><dd>row + <code>vector(384)</code></dd></div>
+                <div><dt>Unit</dt><dd>table row</dd></div>
                 <div><dt>Filter</dt><dd><code>WHERE</code> on metadata</dd></div>
                 <div><dt>Index</dt><dd>HNSW, built in SQL</dd></div>
               </dl>
-              <p class="vault-note">If your data already lives here, the vectors never leave.</p>
+              <p class="store-when">Good when your data already lives in SQL and the vectors can stay beside it.</p>
             </article>
 
-            <article class="vault-card panel" data-store="mongo" data-reveal>
-              <div class="vault-top">
-                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <path d="M14 6h26l10 10v42H14z" stroke="currentColor" stroke-width="3" />
-                  <path d="M40 6v10h10" stroke="currentColor" stroke-width="3" />
-                  <path d="M32 24c8 6 8 14 0 22-8-8-8-16 0-22z" stroke="currentColor" stroke-width="3" />
-                </svg>
-                <span class="vault-tag">mongodb/mongodb-atlas-local:8.0</span>
+            <article class="store-card" data-store="mongo" data-reveal>
+              <header class="store-head">
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>MongoDB</h3>
+                <span class="store-tag">Atlas Local</span>
+              </header>
+              <p class="store-sub">Documents all the way down.</p>
+              <div class="mini-canvas">
+                <div class="mini-doc" aria-hidden="true">
+                  <span class="punct">{</span>
+                  <div><span class="key">"title"</span>: <span class="str">"Portal 2"</span>,</div>
+                  <div><span class="key">"metadata"</span>: { <span class="str">"developer": "Valve"</span> },</div>
+                  <div class="doc-vec"><span class="key">"embedding"</span>: [0.12, −0.04, …]</div>
+                  <span class="punct">}</span>
+                </div>
+                <span class="mini-caption">one document per chunk · $vectorSearch</span>
               </div>
-              <h3>MongoDB</h3>
-              <p class="vault-sub">documents all the way down</p>
               <dl class="vault-facts">
-                <div><dt>Unit</dt><dd>one document per chunk</dd></div>
+                <div><dt>Unit</dt><dd>one document</dd></div>
                 <div><dt>Filter</dt><dd><code>$vectorSearch</code> filter</dd></div>
                 <div><dt>Index</dt><dd>Atlas Search JSON</dd></div>
               </dl>
-              <p class="vault-note">Metadata travels with the chunk; the parent article is a query away.</p>
+              <p class="store-when">Good when metadata and vectors should travel together in the same document.</p>
             </article>
 
-            <article class="vault-card panel" data-store="qdrant" data-reveal>
-              <div class="vault-top">
-                <svg class="vault-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3" />
-                  <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3" />
-                  <path d="M32 6v10M32 48v10M6 32h10M48 32h10" stroke="currentColor" stroke-width="3" />
-                  <circle cx="20" cy="20" r="2" fill="currentColor" />
-                  <circle cx="44" cy="44" r="2" fill="currentColor" />
+            <article class="store-card" data-store="qdrant" data-reveal>
+              <header class="store-head">
+                <span class="store-dot" aria-hidden="true"></span>
+                <h3>Qdrant</h3>
+                <span class="store-tag">payload</span>
+              </header>
+              <p class="store-sub">A purpose-built vector engine.</p>
+              <div class="mini-canvas">
+                <svg class="mini-points" viewBox="0 0 220 130" fill="none" aria-hidden="true">
+                  <ellipse cx="106" cy="68" rx="76" ry="44" stroke="#d43a72" stroke-width="1.4" stroke-dasharray="4 5" />
+                  <circle cx="70" cy="52" r="8" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+                  <circle cx="112" cy="38" r="8" fill="#3567e8" stroke="#1d1b18" stroke-width="1.6" />
+                  <circle cx="150" cy="62" r="8" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.6" />
+                  <circle cx="104" cy="88" r="8" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+                  <circle cx="64" cy="92" r="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.6" />
+                  <path d="M70 52 112 38 150 62 104 88 64 92Z" stroke="#1d1b18" stroke-width="1" stroke-dasharray="3 4" opacity=".55" />
+                  <rect x="132" y="92" width="62" height="22" rx="6" fill="#ffd9e6" stroke="#1d1b18" stroke-width="1.4" />
+                  <text x="141" y="107" class="map-label">payload</text>
                 </svg>
-                <span class="vault-tag">qdrant/qdrant:v1.20.3</span>
+                <span class="mini-caption">points + payload · filters inside the search</span>
               </div>
-              <h3>Qdrant</h3>
-              <p class="vault-sub">a purpose-built vector engine</p>
               <dl class="vault-facts">
                 <div><dt>Unit</dt><dd>point + payload</dd></div>
                 <div><dt>Filter</dt><dd>payload conditions</dd></div>
                 <div><dt>Index</dt><dd>collection config</dd></div>
               </dl>
-              <p class="vault-note">The payload is the metadata; filtering is part of the search.</p>
+              <p class="store-when">Good when search is the main job and you want an engine built around it.</p>
             </article>
           </div>
 
           <p class="contract-note" data-reveal>
-            Every card passes the same contract suite. The comparison is the storage, not the app.
+            <strong>40 contract tests.</strong> The same suite runs against all three. A store is done
+            when the suite passes, not when its happy path works.
+          </p>
+          <p class="verdict-note" data-reveal>
+            There is no winner here: the right store is the one that fits the data you already have.
           </p>
         </div>
       </section>
 
-      <section class="scene" id="retrieval">
+      <section class="chapter" id="live" aria-labelledby="live-title">
         <div class="wrap">
-          <p class="kicker" data-reveal>04 / Retrieval</p>
-          <h2 data-reveal>One query.<br />Three scoreboards.</h2>
-          <p class="scene-copy" data-reveal>
-            The same vector goes to all three APIs. Rank is the only signal you can compare; each
-            score belongs to its engine.
-          </p>
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>05</span> Live retrieval</p>
+            <h2 id="live-title" data-reveal>One question.<br />Three scoreboards.</h2>
+            <p class="lede" data-reveal>
+              The same query and the same vectors go to three local APIs. Compare the ranking, not
+              the raw score.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
+              <p>
+                Rank is comparable. Score is native to each engine, so 0.84 in PostgreSQL is not
+                0.84 in Qdrant.
+              </p>
+            </aside>
+          </header>
 
           <form class="query-bar" data-query-form data-reveal>
             <label for="query">Query</label>
@@ -268,15 +699,24 @@
               autocomplete="off"
               spellcheck="false"
             />
-            <button type="submit">Run</button>
+            <button type="submit">Run query</button>
           </form>
-          <p class="retrieval-status" data-retrieval-status aria-live="polite">
-            Sample data · press RUN to call the three APIs
-          </p>
 
-          <div class="store-grid" data-reveal>
-            <article class="store-card panel" data-store="postgres">
-              <header>
+          <div class="presets" data-reveal>
+            <span class="presets-label">Try:</span>
+            <button type="button" class="chip" data-query="Which games did Nintendo develop?">Nintendo games</button>
+            <button type="button" class="chip" data-query="Which Valve games are first-person shooters?">Valve shooters</button>
+            <button type="button" class="chip" data-query="Which game lets you travel through portals?">Portal mechanics</button>
+          </div>
+
+          <p class="retrieval-status" data-retrieval-status aria-live="polite">
+            Sample data · press Run query to call the three APIs
+          </p>
+          <p class="agreement" data-agreement hidden></p>
+
+          <div class="store-grid live-grid" data-reveal>
+            <article class="store-card store-live" data-store="postgres">
+              <header class="store-head">
                 <span class="store-dot" aria-hidden="true"></span>
                 <h3>PostgreSQL</h3>
                 <span class="badge" data-badge data-state="sample">Sample</span>
@@ -285,8 +725,8 @@
               <ol class="hits" data-hits></ol>
             </article>
 
-            <article class="store-card panel" data-store="mongo">
-              <header>
+            <article class="store-card store-live" data-store="mongo">
+              <header class="store-head">
                 <span class="store-dot" aria-hidden="true"></span>
                 <h3>MongoDB</h3>
                 <span class="badge" data-badge data-state="sample">Sample</span>
@@ -295,8 +735,8 @@
               <ol class="hits" data-hits></ol>
             </article>
 
-            <article class="store-card panel" data-store="qdrant">
-              <header>
+            <article class="store-card store-live" data-store="qdrant">
+              <header class="store-head">
                 <span class="store-dot" aria-hidden="true"></span>
                 <h3>Qdrant</h3>
                 <span class="badge" data-badge data-state="sample">Sample</span>
@@ -308,44 +748,305 @@
 
           <div class="legend" data-reveal>
             <p>
-              <strong>rank</strong> is the only cross-store signal.
-              <strong>score</strong> is native to each engine and is not comparable.
+              <strong>Bars</strong> are relative to each store's own top hit. The raw score is printed
+              beside them.
             </p>
             <p class="muted">
-              Recorded rows are a committed fallback so the page explains itself without Docker.
-              Start the three APIs and press RUN for live numbers.
+              <strong>Recorded sample</strong> is the committed fallback. Start the three APIs and
+              press Run query for live numbers; a card that cannot reach its API says so.
             </p>
           </div>
 
           <noscript>
             <p class="noscript">
-              The pipeline and the three storage models are described above. The retrieval
-              scoreboards need JavaScript to render the sample rows and call the APIs.
+              The pipeline and the three storage models are described above. The live scoreboards
+              need JavaScript to render the sample rows and call the APIs.
             </p>
           </noscript>
+        </div>
+      </section>
+
+      <section class="chapter" id="system" aria-labelledby="system-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker" data-reveal><span>06</span> Under the hood</p>
+            <h2 id="system-title" data-reveal>How the pieces<br />fit together.</h2>
+            <p class="lede" data-reveal>
+              The tour was the idea. This is the wiring: one API image deployed three times, one
+              shared pipeline, and only the store adapter changes.
+            </p>
+            <aside class="plain" data-reveal>
+              <span class="plain-tag">In plain words</span>
+              <p>
+                The browser asks three identical APIs at once. Each one runs the same code and
+                points at a different database. Only the last step changes.
+              </p>
+            </aside>
+          </header>
+
+          <div class="system-grid">
+            <figure class="diagram-card" data-reveal>
+              <div class="diagram-head">
+                <span class="diagram-tag">A · Architecture</span>
+                <h3>The deployment</h3>
+              </div>
+              <div class="diagram-canvas">
+                <svg
+                  class="system-map"
+                  viewBox="0 0 400 432"
+                  role="img"
+                  aria-labelledby="arch-title arch-desc"
+                  fill="none"
+                >
+                  <title id="arch-title">Architecture: one showcase, three APIs, three stores</title>
+                  <desc id="arch-desc">
+                    The browser calls three identical API services in parallel. Each runs the same
+                    validation, embedding, and search code, and selects one store adapter with the
+                    STORE environment variable. The same image is deployed three times: PostgreSQL
+                    on port 3001, MongoDB on 3002, and Qdrant on 3003. A committed corpus is
+                    embedded and seeded offline into all three stores.
+                  </desc>
+
+                  <rect x="110" y="8" width="180" height="48" rx="9" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2" />
+                  <text x="200" y="27" text-anchor="middle" class="sys-title">Browser · showcase</text>
+                  <text x="200" y="42" text-anchor="middle" class="sys-sub">3 requests · 2.5 s timeout</text>
+
+                  <path d="M200 56v24" stroke="#1d1b18" stroke-width="1.8" />
+                  <path d="m195 80 5 7 5-7" stroke="#1d1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <text x="210" y="72" class="sys-sub">3 calls</text>
+
+                  <rect x="10" y="88" width="380" height="132" rx="10" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="5 5" />
+                  <text x="22" y="102" class="sys-tag">One API image × 3</text>
+
+                  <g>
+                    <rect x="16" y="110" width="116" height="98" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.6" />
+                    <circle cx="28" cy="126" r="4.5" fill="#3567e8" stroke="#1d1b18" stroke-width="1" />
+                    <text x="38" y="129" class="sys-title">API :3001</text>
+                    <text x="28" y="143" class="sys-sub">STORE=postgres</text>
+                    <path d="M28 150h88" stroke="#ddd3c5" stroke-width="1" />
+                    <text x="28" y="164" class="sys-label">http · Zod</text>
+                    <text x="28" y="176" class="sys-label">core · embed 384d</text>
+                    <text x="28" y="188" class="sys-label">adapter</text>
+                  </g>
+
+                  <g>
+                    <rect x="144" y="110" width="116" height="98" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.6" />
+                    <circle cx="156" cy="126" r="4.5" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1" />
+                    <text x="166" y="129" class="sys-title">API :3002</text>
+                    <text x="156" y="143" class="sys-sub">STORE=mongo</text>
+                    <path d="M156 150h88" stroke="#ddd3c5" stroke-width="1" />
+                    <text x="156" y="164" class="sys-label">http · Zod</text>
+                    <text x="156" y="176" class="sys-label">core · embed 384d</text>
+                    <text x="156" y="188" class="sys-label">adapter</text>
+                  </g>
+
+                  <g>
+                    <rect x="272" y="110" width="116" height="98" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.6" />
+                    <circle cx="284" cy="126" r="4.5" fill="#d43a72" stroke="#1d1b18" stroke-width="1" />
+                    <text x="294" y="129" class="sys-title">API :3003</text>
+                    <text x="284" y="143" class="sys-sub">STORE=qdrant</text>
+                    <path d="M284 150h88" stroke="#ddd3c5" stroke-width="1" />
+                    <text x="284" y="164" class="sys-label">http · Zod</text>
+                    <text x="284" y="176" class="sys-label">core · embed 384d</text>
+                    <text x="284" y="188" class="sys-label">adapter</text>
+                  </g>
+
+                  <path d="M74 208v20M202 208v20M330 208v20" stroke="#1d1b18" stroke-width="1.8" />
+                  <path d="m69 224 5 7 5-7M197 224l5 7 5-7M325 224l5 7 5-7" stroke="#1d1b18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <g>
+                    <rect x="16" y="236" width="116" height="68" rx="9" fill="#fbf6ee" stroke="#3567e8" stroke-width="1.8" />
+                    <circle cx="28" cy="256" r="5" fill="#3567e8" stroke="#1d1b18" stroke-width="1.2" />
+                    <text x="40" y="260" class="sys-title">PostgreSQL</text>
+                    <text x="28" y="278" class="sys-sub">pgvector · cosine</text>
+                    <text x="28" y="292" class="sys-sub">port 3001</text>
+                  </g>
+
+                  <g>
+                    <rect x="144" y="236" width="116" height="68" rx="9" fill="#fbf6ee" stroke="#0f8a5f" stroke-width="1.8" />
+                    <circle cx="156" cy="256" r="5" fill="#0f8a5f" stroke="#1d1b18" stroke-width="1.2" />
+                    <text x="168" y="260" class="sys-title">MongoDB</text>
+                    <text x="156" y="278" class="sys-sub">Atlas Local · vector</text>
+                    <text x="156" y="292" class="sys-sub">port 3002</text>
+                  </g>
+
+                  <g>
+                    <rect x="272" y="236" width="116" height="68" rx="9" fill="#fbf6ee" stroke="#d43a72" stroke-width="1.8" />
+                    <circle cx="284" cy="256" r="5" fill="#d43a72" stroke="#1d1b18" stroke-width="1.2" />
+                    <text x="296" y="260" class="sys-title">Qdrant</text>
+                    <text x="284" y="278" class="sys-sub">cosine · payload</text>
+                    <text x="284" y="292" class="sys-sub">port 3003</text>
+                  </g>
+
+                  <path d="M74 356V312M202 356V312M330 356V312" stroke="#6b6459" stroke-width="1.4" stroke-dasharray="4 4" />
+                  <path d="m69 314 5-7 5 7M197 314l5-7 5 7M325 314l5-7 5 7" stroke="#6b6459" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <rect x="10" y="356" width="380" height="64" rx="9" fill="#f9f2e8" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="5 5" />
+                  <text x="22" y="372" class="sys-tag">Offline seed</text>
+                  <text x="200" y="391" text-anchor="middle" class="sys-label">corpus/games.jsonl → chunk → embed</text>
+                  <text x="200" y="405" text-anchor="middle" class="sys-sub">reset + upsert into each store</text>
+                </svg>
+              </div>
+              <figcaption class="diagram-foot">
+                <p>The compose file builds one API image and starts it three times, once per store.</p>
+                <dl class="diagram-key">
+                  <div><dt>Image</dt><dd>Same API code in all three processes.</dd></div>
+                  <div><dt>Env</dt><dd><code>STORE</code> picks the adapter at boot.</dd></div>
+                  <div><dt>Seed</dt><dd>Corpus loaded offline; requests only read.</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+
+            <figure class="diagram-card" data-reveal>
+              <div class="diagram-head">
+                <span class="diagram-tag">B · Sequence</span>
+                <h3>One query, end to end</h3>
+              </div>
+              <div class="diagram-canvas">
+                <svg
+                  class="system-map"
+                  viewBox="0 0 400 424"
+                  role="img"
+                  aria-labelledby="seq-title seq-desc"
+                  fill="none"
+                >
+                  <title id="seq-title">Sequence: one search request, browser to store and back</title>
+                  <desc id="seq-desc">
+                    The browser sends the same query to the three APIs in parallel. Each API
+                    validates the request, embeds the query into a 384-dimensional vector, searches
+                    its store for the top three chunks, and returns the hits with its store name.
+                    The browser renders the ranks and compares the top pick and top-three overlap.
+                    If a request fails or passes 2.5 seconds, that card falls back to the committed
+                    sample and shows Offline.
+                  </desc>
+
+                  <rect x="12" y="8" width="100" height="44" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.8" />
+                  <text x="62" y="27" text-anchor="middle" class="sys-title">Browser</text>
+                  <text x="62" y="41" text-anchor="middle" class="sys-sub">showcase</text>
+
+                  <rect x="144" y="8" width="112" height="44" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.8" />
+                  <text x="200" y="27" text-anchor="middle" class="sys-title">API ×3</text>
+                  <text x="200" y="41" text-anchor="middle" class="sys-sub">one per store</text>
+
+                  <rect x="286" y="8" width="104" height="44" rx="8" fill="#fbf6ee" stroke="#1d1b18" stroke-width="1.8" />
+                  <text x="338" y="27" text-anchor="middle" class="sys-title">Store</text>
+                  <text x="338" y="41" text-anchor="middle" class="sys-sub">pg · mongo · qdrant</text>
+
+                  <path d="M62 52v240M200 52v240M338 52v240" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="4 5" />
+
+                  <path d="M62 86h130" stroke="#1d1b18" stroke-width="1.8" />
+                  <path d="m192 81 8 5-8 5Z" fill="#1d1b18" />
+                  <circle cx="80" cy="74" r="7" fill="#1d1b18" />
+                  <text x="80" y="77" text-anchor="middle" class="sys-num">1</text>
+                  <text x="92" y="77" class="sys-label">POST /search ×3</text>
+                  <text x="131" y="100" text-anchor="middle" class="sys-sub">parallel · 2.5 s timeout</text>
+
+                  <path d="M200 110h34v14h-34" stroke="#1d1b18" stroke-width="1.6" />
+                  <path d="M207 120 200 124l7 4Z" fill="#1d1b18" />
+                  <text x="242" y="116" class="sys-label">validate + embed</text>
+                  <text x="242" y="128" class="sys-sub">384d, same model</text>
+
+                  <path d="M200 152h130" stroke="#1d1b18" stroke-width="1.8" />
+                  <path d="m330 147 8 5-8 5Z" fill="#1d1b18" />
+                  <circle cx="236" cy="140" r="7" fill="#1d1b18" />
+                  <text x="236" y="143" text-anchor="middle" class="sys-num">2</text>
+                  <text x="248" y="143" class="sys-label">vector search</text>
+                  <text x="248" y="164" class="sys-sub">topK 3 · native filters</text>
+
+                  <path d="M338 190H208" stroke="#1d1b18" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <path d="M208 185l-8 5 8 5Z" fill="#1d1b18" />
+                  <circle cx="236" cy="178" r="7" fill="#1d1b18" />
+                  <text x="236" y="181" text-anchor="middle" class="sys-num">3</text>
+                  <text x="248" y="181" class="sys-label">top 3 hits</text>
+                  <text x="248" y="202" class="sys-sub">native scores</text>
+
+                  <path d="M200 228H70" stroke="#1d1b18" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <path d="M70 223l-8 5 8 5Z" fill="#1d1b18" />
+                  <circle cx="120" cy="216" r="7" fill="#1d1b18" />
+                  <text x="120" y="219" text-anchor="middle" class="sys-num">4</text>
+                  <text x="132" y="219" class="sys-label">JSON + store</text>
+                  <text x="131" y="240" text-anchor="middle" class="sys-sub">one response per store</text>
+
+                  <path d="M62 250h34v14h-34" stroke="#1d1b18" stroke-width="1.6" />
+                  <path d="M69 260 62 264l7 4Z" fill="#1d1b18" />
+                  <circle cx="104" cy="253" r="7" fill="#1d1b18" />
+                  <text x="104" y="256" text-anchor="middle" class="sys-num">5</text>
+                  <text x="116" y="256" class="sys-label">render + compare</text>
+                  <text x="116" y="268" class="sys-sub">same #1 · top-3 overlap</text>
+
+                  <rect x="10" y="300" width="380" height="112" rx="9" fill="#ffd9e6" fill-opacity=".18" stroke="#d43a72" stroke-width="1.4" stroke-dasharray="5 5" />
+                  <circle cx="26" cy="318" r="7" fill="#1d1b18" />
+                  <text x="26" y="321" text-anchor="middle" class="sys-num">6</text>
+                  <text x="38" y="321" class="sys-tag">Fallback</text>
+                  <text x="24" y="342" class="sys-label">timeout over 2.5 s or wrong store</text>
+                  <text x="24" y="356" class="sys-label">→ recorded sample for that card</text>
+                  <text x="24" y="370" class="sys-label">badge Offline · other cards stay live</text>
+                  <text x="24" y="388" class="sys-sub">the page still works with no APIs at all</text>
+                </svg>
+              </div>
+              <figcaption class="diagram-foot">
+                <p>Every request carries the same query and the same 384 numbers. Only the last hop changes.</p>
+                <ol class="diagram-steps">
+                  <li><span>1</span><p>Browser sends the query to all three APIs at once.</p></li>
+                  <li><span>2</span><p>Each API validates it, embeds it with the same model, and searches its store.</p></li>
+                  <li><span>3</span><p>The store returns its top three chunks with native scores.</p></li>
+                  <li><span>4</span><p>The API normalizes the response and names the store that produced it.</p></li>
+                  <li><span>5</span><p>The browser checks the store name, renders the ranks, then compares the #1 pick and top-3 overlap.</p></li>
+                  <li><span>6</span><p>A failed or slow request falls back to the sample; that card says Offline.</p></li>
+                </ol>
+              </figcaption>
+            </figure>
+          </div>
+
+          <p class="system-more" data-reveal>
+            <a href="https://github.com/christianjtr/rag-three-ways/blob/main/docs/architecture.md">
+              Architecture notes: runtime shape, query path, and the Store port ↗
+            </a>
+          </p>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="wrap footer-grid">
-        <div>
-          <p class="footer-mark">RAG<span>:</span>THREE<span>:</span>WAYS</p>
-          <p class="muted">
-            Node 26 · Express 5 · pgvector · Atlas Local · Qdrant. No LLM: extractive answers with
-            citations in v1.
-          </p>
+      <div class="wrap footer-top">
+        <div class="footer-brand">
+          <svg class="cabinet" viewBox="0 0 64 80" fill="none" aria-hidden="true">
+            <rect x="6" y="4" width="52" height="72" rx="7" fill="#fbf6ee" stroke="#1d1b18" stroke-width="2.5" />
+            <rect x="13" y="11" width="38" height="27" rx="3" fill="#1d1b18" />
+            <rect x="17" y="16" width="16" height="4" rx="1" fill="#3567e8" />
+            <rect x="17" y="24" width="25" height="4" rx="1" fill="#0f8a5f" />
+            <rect x="17" y="32" width="12" height="3" rx="1" fill="#d43a72" />
+            <circle cx="22" cy="52" r="4" fill="#ffd447" stroke="#1d1b18" stroke-width="1.6" />
+            <rect x="31" y="47" width="20" height="9" rx="2" fill="#efe4d4" stroke="#1d1b18" stroke-width="1.4" />
+            <circle cx="49" cy="63" r="4" fill="#d43a72" stroke="#1d1b18" stroke-width="1.6" />
+          </svg>
+          <div>
+            <p class="footer-mark">rag<span>:</span>three<span>:</span>ways</p>
+            <p class="muted">
+              One pipeline, three stores, and the same question. Node 26 · Express 5 · pgvector ·
+              Atlas Local · Qdrant.
+            </p>
+          </div>
         </div>
         <nav class="footer-links" aria-label="Repository links">
-          <a href="https://github.com/christianjtr/express-rest-api-sequelize#readme">README</a>
-          <a href="https://github.com/christianjtr/express-rest-api-sequelize/tree/master/memory/adrs">ADRs</a>
-          <a href="https://github.com/christianjtr/express-rest-api-sequelize/blob/master/corpus/SOURCES.md">Sources</a>
-          <a href="https://github.com/christianjtr/express-rest-api-sequelize/blob/master/docs/openapi.yaml">OpenAPI</a>
+          <a href="https://github.com/christianjtr/rag-three-ways#readme">README</a>
+          <a href="https://github.com/christianjtr/rag-three-ways/tree/main/memory/adrs">ADRs</a>
+          <a href="https://github.com/christianjtr/rag-three-ways/blob/main/corpus/SOURCES.md">Sources</a>
+          <a href="https://github.com/christianjtr/rag-three-ways/blob/main/docs/openapi.yaml">OpenAPI</a>
+          <a href="https://github.com/christianjtr/rag-three-ways/blob/main/docs/glossary.md">Glossary</a>
         </nav>
       </div>
+
+      <dl class="wrap footer-words">
+        <div><dt>chunk</dt><dd>A passage small enough to search.</dd></div>
+        <div><dt>embedding</dt><dd>A list of numbers that represents meaning.</dd></div>
+        <div><dt>vector store</dt><dd>A database that finds the nearest vectors.</dd></div>
+        <div><dt>cosine</dt><dd>A way to measure the angle between two vectors.</dd></div>
+      </dl>
+
       <div class="wrap footer-legal">
         <span>Code MIT · corpus text CC BY-SA 4.0</span>
-        <span>Local demo. No auth, no cloud.</span>
+        <span>Local demo · no auth, no cloud · insert query ▸</span>
       </div>
     </footer>
 
